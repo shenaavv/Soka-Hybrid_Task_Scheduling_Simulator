@@ -1,0 +1,3031 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Strategi Optimasi Komputasi Awan — Hybrid SA-TS &amp; GA-GWO</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            canvasbg: '#F8FAFC',
+            navy: '#0F172A',
+            royal: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              600: '#2563EB',
+              700: '#1D4ED8',
+            },
+            emerald: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              600: '#059669',
+              700: '#047857',
+            },
+            amber: {
+              50: '#FFFBEB',
+              100: '#FEF3C7',
+              600: '#D97706',
+              700: '#B45309',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+
+    .academic-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+      transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .academic-card:hover {
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.07), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+    }
+
+    @keyframes flowDash {
+      to {
+        stroke-dashoffset: -24;
+      }
+    }
+
+    .svg-flow-line {
+      stroke-dasharray: 6 6;
+      animation: flowDash 1s linear infinite;
+    }
+
+    @keyframes ledPulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.35;
+        transform: scale(0.85);
+      }
+    }
+
+    .server-led-active {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: ledPulse 1.1s ease-in-out infinite;
+    }
+
+    @keyframes genePop {
+      0% {
+        transform: scale(0.85);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.35);
+      }
+
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
+      }
+    }
+
+    .gene-pop {
+      animation: genePop 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .tab-btn-active {
+      background-color: #0F172A;
+      color: #FFFFFF;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+    }
+
+    .tab-section {
+      animation: tabFadeSlide 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes tabFadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    input[type="range"] {
+      accent-color: #2563EB;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      border-radius: 0.75rem;
+    }
+
+    .task-chip {
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    .task-chip:active {
+      cursor: grabbing;
+      transform: scale(0.96);
+    }
+
+    .task-chip-dragging {
+      opacity: 0.45;
+      transform: scale(0.95);
+    }
+
+    .vm-drop-zone {
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .vm-drop-zone.drag-over {
+      border-color: #2563EB !important;
+      background-color: #EFF6FF !important;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+
+    @keyframes pulsePacket {
+
+      0%,
+      100% {
+        opacity: 0.35;
+      }
+
+      50% {
+        opacity: 1;
+      }
+    }
+
+    .arch-packet {
+      animation: pulsePacket 1.8s infinite ease-in-out;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col selection:bg-royal-100 selection:text-royal-700">
+
+  <!-- =======================================================================
+       HEADER & NAVIGASI UTAMA (4 TAB)
+       ======================================================================= -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Identitas Mata Kuliah -->
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-navy flex items-center justify-center text-white shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+              <path d="M12 12v5" />
+              <path d="M9.5 14.5 12 12l2.5 2.5" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span
+                class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-royal-50 text-royal-700 border border-royal-100">Modul
+                Pembelajaran Interaktif</span>
+              <span class="text-xs text-slate-500 hidden sm:inline">Strategi Optimasi Komputasi Awan</span>
+            </div>
+            <h1 class="text-base sm:text-lg font-extrabold text-navy tracking-tight mt-0.5">
+              Penjadwalan Tugas Komputasi Awan: Hybrid SA-TS &amp; Hybrid GA-GWO
+            </h1>
+          </div>
+        </div>
+
+        <!-- Navigasi 4 Tab -->
+        <nav class="flex p-1 bg-slate-100 border border-slate-200 rounded-xl overflow-x-auto gap-1"
+          aria-label="Navigasi Utama">
+          <button onclick="switchTab('tab1')" id="btn-tab1"
+            class="tab-btn tab-btn-active px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+            </svg>
+            <span>1. Pengenalan Komputasi Awan</span>
+          </button>
+          <button onclick="switchTab('tab2')" id="btn-tab2"
+            class="tab-btn text-slate-600 hover:text-navy px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4" />
+            </svg>
+            <span>2. Hybrid SA-TS</span>
+          </button>
+          <button onclick="switchTab('tab3')" id="btn-tab3"
+            class="tab-btn text-slate-600 hover:text-navy px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 3" />
+            </svg>
+            <span>3. Hybrid GA-GWO</span>
+          </button>
+          <button onclick="switchTab('tab4')" id="btn-tab4"
+            class="tab-btn text-slate-600 hover:text-navy px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="18" y1="20" x2="18" y2="10" />
+              <line x1="12" y1="20" x2="12" y2="4" />
+              <line x1="6" y1="20" x2="6" y2="14" />
+            </svg>
+            <span>4. Laboratorium Simulasi &amp; CSV</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       KONTEN UTAMA
+       ======================================================================= -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- =====================================================================
+         TAB 1: PENGENALAN KOMPUTASI AWAN & SIMULASI ALOKASI TASK KE VM
+         ===================================================================== -->
+    <section id="tab1" class="tab-section space-y-8">
+
+      <!-- Landasan Teori Penjadwalan Tugas -->
+      <div class="academic-card rounded-2xl p-6 sm:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-8 space-y-4">
+            <span
+              class="inline-flex items-center gap-1.5 text-xs font-bold text-royal-700 bg-royal-50 border border-royal-100 px-3 py-1 rounded-full">
+              Bagian 01 • Konsep Dasar Penjadwalan Komputasi Awan
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-navy leading-tight">
+              Permasalahan Penjadwalan Tugas pada Infrastruktur Komputasi Awan
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+              Dalam arsitektur komputasi awan (<em>cloud computing</em>), <em>Cloud Broker</em> bertanggung jawab
+              mendistribusikan sekumpulan tugas komputasi (<em>Task</em> atau <em>Cloudlet</em>) ke sejumlah sumber daya
+              virtual (<em>Virtual Machine</em> / VM) yang bersifat heterogen. Setiap tugas memiliki panjang instruksi
+              yang diukur dalam satuan <strong>Million Instructions (MI)</strong>, sedangkan setiap VM memiliki
+              kapasitas pemrosesan yang diukur dalam satuan <strong>Million Instructions Per Second (MIPS)</strong>.
+            </p>
+            <p class="text-slate-600 text-sm leading-relaxed">
+              Permasalahan penjadwalan tugas termasuk dalam kategori kompleksitas <strong>NP-Hard</strong>. Apabila
+              alokasi dilakukan tanpa strategi optimasi yang tepat, ketimpangan beban kerja (<em>load imbalance</em>)
+              akan terjadi: sebagian VM mengalami kelebihan beban (<em>overload</em>) sementara VM lainnya berada dalam
+              kondisi menganggur (<em>idle</em>), sehingga memperlambat waktu penyelesaian keseluruhan dan meningkatkan
+              pemborosan daya listrik pusat data.
+            </p>
+          </div>
+
+          <!-- Diagram Arsitektur SVG Interaktif -->
+          <div class="lg:col-span-4">
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+              <svg class="w-full h-44" viewBox="0 0 320 180" fill="none">
+                <!-- Antrean Task -->
+                <g class="cursor-pointer" onclick="showArchInfo('queue')" onmouseenter="showArchInfo('queue')">
+                  <rect x="14" y="20" width="76" height="140" rx="10" fill="#FFFFFF" stroke="#CBD5E1"
+                    stroke-width="1.5" />
+                  <text x="52" y="40" text-anchor="middle" fill="#0F172A" font-size="10" font-weight="700"
+                    font-family="Plus Jakarta Sans">Antrean Task</text>
+                  <rect x="24" y="50" width="56" height="20" rx="5" fill="#EFF6FF" stroke="#2563EB"
+                    stroke-width="1.2" />
+                  <text x="52" y="63" text-anchor="middle" fill="#1D4ED8" font-size="9" font-weight="600"
+                    font-family="JetBrains Mono">T1 (MI)</text>
+                  <rect x="24" y="76" width="56" height="20" rx="5" fill="#EFF6FF" stroke="#2563EB"
+                    stroke-width="1.2" />
+                  <text x="52" y="89" text-anchor="middle" fill="#1D4ED8" font-size="9" font-weight="600"
+                    font-family="JetBrains Mono">T2 (MI)</text>
+                  <rect x="24" y="102" width="56" height="20" rx="5" fill="#EFF6FF" stroke="#2563EB"
+                    stroke-width="1.2" />
+                  <text x="52" y="115" text-anchor="middle" fill="#1D4ED8" font-size="9" font-weight="600"
+                    font-family="JetBrains Mono">T3 (MI)</text>
+                  <rect x="24" y="128" width="56" height="20" rx="5" fill="#EFF6FF" stroke="#2563EB"
+                    stroke-width="1.2" />
+                  <text x="52" y="141" text-anchor="middle" fill="#1D4ED8" font-size="9" font-weight="600"
+                    font-family="JetBrains Mono">Tn (MI)</text>
+                </g>
+
+                <!-- Panah ke Broker (Animated Flow + Packet) -->
+                <path d="M90 90H118" stroke="#2563EB" stroke-width="2" class="svg-flow-line" />
+                <polygon points="116,86 123,90 116,94" fill="#2563EB" />
+                <circle r="3.5" fill="#2563EB">
+                  <animateMotion dur="1.1s" repeatCount="indefinite" path="M90,90 L118,90" />
+                </circle>
+
+                <!-- Cloud Scheduler -->
+                <g class="cursor-pointer" onclick="showArchInfo('scheduler')" onmouseenter="showArchInfo('scheduler')">
+                  <rect x="124" y="45" width="72" height="90" rx="12" fill="#0F172A" />
+                  <text x="160" y="82" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700"
+                    font-family="Plus Jakarta Sans">Cloud</text>
+                  <text x="160" y="96" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700"
+                    font-family="Plus Jakarta Sans">Scheduler</text>
+                  <text x="160" y="114" text-anchor="middle" fill="#93C5FD" font-size="8"
+                    font-family="JetBrains Mono">Metaheuristik</text>
+                </g>
+
+                <!-- Panah ke VM (Animated Flow + Packets) -->
+                <path d="M196 65L224 44" stroke="#059669" stroke-width="1.8" class="svg-flow-line" />
+                <path d="M196 90H224" stroke="#059669" stroke-width="1.8" class="svg-flow-line" />
+                <path d="M196 115L224 136" stroke="#059669" stroke-width="1.8" class="svg-flow-line" />
+                <circle r="3" fill="#059669">
+                  <animateMotion dur="1.2s" repeatCount="indefinite" path="M196,65 L224,44" />
+                </circle>
+                <circle r="3" fill="#2563EB">
+                  <animateMotion dur="1.0s" begin="0.3s" repeatCount="indefinite" path="M196,90 L224,90" />
+                </circle>
+                <circle r="3" fill="#D97706">
+                  <animateMotion dur="1.3s" begin="0.6s" repeatCount="indefinite" path="M196,115 L224,136" />
+                </circle>
+
+                <!-- Node VM -->
+                <g class="cursor-pointer" onclick="showArchInfo('vm')" onmouseenter="showArchInfo('vm')">
+                  <rect x="226" y="24" width="80" height="36" rx="8" fill="#ECFDF5" stroke="#059669"
+                    stroke-width="1.4" />
+                  <text x="266" y="40" text-anchor="middle" fill="#047857" font-size="9.5" font-weight="700"
+                    font-family="Plus Jakarta Sans">VM-1</text>
+                  <text x="266" y="52" text-anchor="middle" fill="#065F46" font-size="8"
+                    font-family="JetBrains Mono">2500 MIPS</text>
+
+                  <rect x="226" y="72" width="80" height="36" rx="8" fill="#ECFDF5" stroke="#059669"
+                    stroke-width="1.4" />
+                  <text x="266" y="88" text-anchor="middle" fill="#047857" font-size="9.5" font-weight="700"
+                    font-family="Plus Jakarta Sans">VM-2</text>
+                  <text x="266" y="100" text-anchor="middle" fill="#065F46" font-size="8"
+                    font-family="JetBrains Mono">2000 MIPS</text>
+
+                  <rect x="226" y="120" width="80" height="36" rx="8" fill="#ECFDF5" stroke="#059669"
+                    stroke-width="1.4" />
+                  <text x="266" y="136" text-anchor="middle" fill="#047857" font-size="9.5" font-weight="700"
+                    font-family="Plus Jakarta Sans">VM-m</text>
+                  <text x="266" y="148" text-anchor="middle" fill="#065F46" font-size="8"
+                    font-family="JetBrains Mono">1500 MIPS</text>
+                </g>
+              </svg>
+              <div id="arch-tooltip"
+                class="mt-2 p-2.5 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-600 leading-snug">
+                Arahkan kursor atau klik komponen diagram (<strong>Antrean Task</strong>, <strong>Cloud
+                  Scheduler</strong>, atau <strong>VM</strong>) untuk melihat perannya.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulasi Matematis 4 Metrik Evaluasi -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Metrik 1: Makespan -->
+        <div class="academic-card rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-royal-700">Metrik 01</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-royal-50 text-royal-700">Minimasi</span>
+            </div>
+            <h3 class="text-base font-extrabold text-navy">Makespan</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Total waktu eksekusi yang dibutuhkan sejak tugas pertama dimulai hingga seluruh tugas selesai diproses
+              oleh VM dengan waktu penyelesaian paling akhir.
+            </p>
+          </div>
+          <div class="mt-4 p-2.5 rounded-lg bg-slate-50 border border-slate-200 font-mono text-[11px] text-navy">
+            Makespan = max<sub>j=1..m</sub> (CT<sub>j</sub>)
+          </div>
+        </div>
+
+        <!-- Metrik 2: Throughput -->
+        <div class="academic-card rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Metrik 02</span>
+              <span
+                class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">Maksimasi</span>
+            </div>
+            <h3 class="text-base font-extrabold text-navy">Throughput</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Jumlah rata-rata tugas yang berhasil diselesaikan oleh infrastruktur pusat data dalam setiap satu satuan
+              waktu (detik).
+            </p>
+          </div>
+          <div class="mt-4 p-2.5 rounded-lg bg-slate-50 border border-slate-200 font-mono text-[11px] text-navy">
+            Throughput = N<sub>task</sub> / Makespan
+          </div>
+        </div>
+
+        <!-- Metrik 3: Resource Utilization -->
+        <div class="academic-card rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-royal-700">Metrik 03</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-royal-50 text-royal-700">Maksimasi</span>
+            </div>
+            <h3 class="text-base font-extrabold text-navy">Resource Utilization</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Persentase rata-rata tingkat pemanfaatan seluruh VM dibandingkan total waktu operasi aktif sistem selama
+              rentang Makespan.
+            </p>
+          </div>
+          <div class="mt-4 p-2.5 rounded-lg bg-slate-50 border border-slate-200 font-mono text-[11px] text-navy">
+            Util = (Σ CT<sub>j</sub> / (m × Makespan)) × 100%
+          </div>
+        </div>
+
+        <!-- Metrik 4: Estimasi Konsumsi Energi -->
+        <div class="academic-card rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Metrik 04</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-700">Minimasi</span>
+            </div>
+            <h3 class="text-base font-extrabold text-navy">Estimasi Energi</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Akumulasi konsumsi daya listrik (Joule) yang mencakup konsumsi daya aktif saat VM memproses instruksi dan
+              daya diam (*idle*) saat VM menunggu.
+            </p>
+          </div>
+          <div class="mt-4 p-2.5 rounded-lg bg-slate-50 border border-slate-200 font-mono text-[11px] text-navy">
+            E = Σ (P<sub>aktif</sub>·t<sub>kerja</sub> + P<sub>idle</sub>·t<sub>diam</sub>)
+          </div>
+        </div>
+      </div>
+
+      <!-- Simulasi Interaktif Alokasi Task ke 4 Node Server -->
+      <div class="academic-card rounded-2xl p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-royal-700">Simulasi Interaktif 1.1 • Drag &amp;
+              Drop</span>
+            <h3 class="text-xl font-extrabold text-navy mt-0.5">Simulasi Alokasi Tugas pada Klaster 4 Virtual Machine
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              <strong>Geser (drag &amp; drop)</strong> chip tugas antar node VM, atur kapasitas <strong>MIPS</strong>
+              tiap VM dengan slider, atau tambah tugas kustom untuk mengamati perubahan Makespan dan keseimbangan beban
+              secara <em>real-time</em>.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-[11px] font-bold text-slate-600">Task Baru:</span>
+              <input type="range" id="t1-custom-mi" min="1000" max="12000" step="500" value="4500"
+                oninput="document.getElementById('t1-custom-mi-lbl').textContent = (this.value/1000).toFixed(1) + 'k MI'"
+                class="w-20 cursor-pointer">
+              <span id="t1-custom-mi-lbl" class="font-mono text-[11px] font-bold text-royal-700 w-14">4.5k MI</span>
+              <button onclick="t1AddTask(parseInt(document.getElementById('t1-custom-mi').value, 10))"
+                class="px-2.5 py-1 rounded-lg bg-royal-600 hover:bg-royal-700 text-white text-[11px] font-bold transition">
+                + Tambah
+              </button>
+            </div>
+            <button onclick="t1BalanceTasks()"
+              class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+              Seimbangkan Beban (LPT)
+            </button>
+            <button onclick="t1ResetTasks()"
+              class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+              Atur Ulang
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Kartu Node Server SVG (Drag & Drop Target) -->
+        <div id="t1-vm-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Dirender melalui JavaScript -->
+        </div>
+
+        <!-- Live Mini Gantt Timeline -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-navy">Visualisasi Gantt Timeline Eksekusi VM (Real-Time)</span>
+            <span class="text-[11px] font-mono text-slate-500">Garis merah putus-putus = Makespan</span>
+          </div>
+          <div id="t1-gantt-container" class="space-y-2">
+            <!-- Dirender melalui JavaScript -->
+          </div>
+        </div>
+
+        <!-- Ringkasan Real-Time 4 Metrik -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-slate-200">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="text-xs font-bold text-slate-500 uppercase">Makespan</span>
+            <p id="t1-metric-ms" class="text-xl sm:text-2xl font-extrabold font-mono text-navy mt-1">0.00 s</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="text-xs font-bold text-slate-500 uppercase">Throughput</span>
+            <p id="t1-metric-tp" class="text-xl sm:text-2xl font-extrabold font-mono text-emerald-700 mt-1">0.00 task/s
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="text-xs font-bold text-slate-500 uppercase">Resource Utilization</span>
+            <p id="t1-metric-ut" class="text-xl sm:text-2xl font-extrabold font-mono text-royal-700 mt-1">0.0%</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="text-xs font-bold text-slate-500 uppercase">Estimasi Energi</span>
+            <p id="t1-metric-en" class="text-xl sm:text-2xl font-extrabold font-mono text-amber-700 mt-1">0.0 J</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 2: MATERI & ANIMASI HYBRID SA-TS
+         ===================================================================== -->
+    <section id="tab2" class="tab-section hidden space-y-8">
+
+      <!-- Pengantar Teori Hybrid SA-TS -->
+      <div class="academic-card rounded-2xl p-6 sm:p-8 space-y-3">
+        <span
+          class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-3 py-1 rounded-full">
+          Bagian 02 • Metaheuristik Berbasis Trayektori Tunggal
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-navy">
+          Arsitektur Hybrid Simulated Annealing – Tabu Search (SA-TS)
+        </h2>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed max-w-4xl">
+          <strong>Hybrid SA-TS</strong> menggabungkan kemampuan eksplorasi probabilistik dari <em>Simulated
+            Annealing</em> (SA) dengan mekanisme pencarian lokal berbasis memori dari <em>Tabu Search</em> (TS). SA
+          mencegah algoritma terjebak pada titik optimal lokal (<em>local optima</em>) melalui penerimaan solusi yang
+          lebih buruk secara terkendali pada suhu tinggi, sedangkan TS mencegah siklus perulangan (<em>cycling</em>)
+          dengan mencatat atribut perpindahan yang telah dievaluasi ke dalam struktur daftar larangan (<em>Tabu
+            List</em>).
+        </p>
+      </div>
+
+      <!-- Dua Panel Animasi Terpisah: SA & TS -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- ANIMASI 1: SIMULATED ANNEALING (CANVAS LANSKAP ENERGI) -->
+        <article class="academic-card rounded-2xl p-6 flex flex-col justify-between space-y-5">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span
+                class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">Animasi
+                2.1 • Simulated Annealing (SA)</span>
+              <span class="text-xs font-mono text-slate-500">Probabilitas Boltzmann</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-navy">Eksplorasi Lanskap Fungsi Objektif &amp; Pendinginan Suhu</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Partikel pencarian bergerak menyusuri kurva fungsi objektif yang memiliki lembah optimal lokal (<em>local
+                optimum</em>) dan lembah optimal global (<em>global optimum</em>). Ketika suhu tinggi, probabilitas
+              penerimaan solusi yang lebih tinggi (<code class="font-mono text-amber-700">P = exp(-ΔE / T)</code>)
+              bernilai besar sehingga partikel mampu melampaui bukit penghalang.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3.5">
+            <!-- Kontrol Parameter SA -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                  <span>Suhu Awal (T<sub>0</sub>)</span>
+                  <span id="sa-lbl-t0" class="font-mono text-amber-700">100.0</span>
+                </div>
+                <input type="range" id="sa-input-t0" min="20" max="150" step="5" value="100"
+                  oninput="document.getElementById('sa-lbl-t0').textContent = parseFloat(this.value).toFixed(1)"
+                  class="w-full cursor-pointer">
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                  <span>Laju Pendinginan (&alpha;)</span>
+                  <span id="sa-lbl-alpha" class="font-mono text-royal-700">0.96</span>
+                </div>
+                <input type="range" id="sa-input-alpha" min="0.88" max="0.99" step="0.01" value="0.96"
+                  oninput="document.getElementById('sa-lbl-alpha').textContent = parseFloat(this.value).toFixed(2)"
+                  class="w-full cursor-pointer">
+              </div>
+            </div>
+
+            <!-- Indikator Status & Tombol Aksi -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="text-xs font-mono bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+                T: <strong id="sa-curr-temp" class="text-amber-700">100.00</strong> | P(terima): <strong
+                  id="sa-curr-prob" class="text-royal-700">82%</strong>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="toggleSAPause()" id="sa-btn-pause"
+                  class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-navy border border-slate-300 text-xs font-bold transition">
+                  Jeda
+                </button>
+                <button onclick="stepSAOnce()"
+                  class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-navy border border-slate-300 text-xs font-bold transition">
+                  Langkah +1
+                </button>
+                <button onclick="reheatSASimulation()"
+                  class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">
+                  Panaskan Ulang
+                </button>
+              </div>
+            </div>
+
+            <!-- Canvas SA -->
+            <div class="relative h-56 bg-white rounded-xl border border-slate-200 overflow-hidden cursor-ew-resize">
+              <canvas id="canvas-sa"></canvas>
+            </div>
+            <p class="text-[11px] text-slate-500">
+              Interaksi: <strong>Klik atau geser partikel</strong> langsung di atas kurva untuk memindahkannya ke lembah
+              manapun dan uji kemampuannya keluar dari <em>local optimum</em>!
+            </p>
+          </div>
+        </article>
+
+        <!-- ANIMASI 2: TABU SEARCH (MATRIKS PENCARIAN 6x6) -->
+        <article class="academic-card rounded-2xl p-6 flex flex-col justify-between space-y-5">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span
+                class="text-xs font-bold px-2.5 py-1 rounded-lg bg-royal-50 text-royal-700 border border-royal-200">Animasi
+                2.2 • Tabu Search (TS)</span>
+              <span class="text-xs font-mono text-slate-500">Memori Jangka Pendek</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-navy">Navigasi Ruang Solusi 6&times;6 dengan Tabu List</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Setiap sel merepresentasikan kandidat solusi beserta nilai fungsi objektifnya (semakin kecil semakin
+              optimal). Sel yang telah dikunjungi dimasukkan ke dalam <strong>Tabu List</strong> selama durasi <em>Tabu
+                Tenure</em> agar tidak dikunjungi ulang, kecuali memenuhi <strong>Kriteria Aspirasi</strong> (menemukan
+              rekor minimum global baru).
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3.5">
+            <!-- Kontrol Tabu Search -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-3 text-xs font-bold text-slate-700">
+                <span>Iterasi: <strong id="ts-iter-count" class="font-mono text-royal-700">0</strong></span>
+                <span>Rekor: <strong id="ts-best-val" class="font-mono text-emerald-700">--</strong></span>
+                <label class="flex items-center gap-1">
+                  <span>Tenure:</span>
+                  <input type="number" id="ts-tenure-val" min="2" max="8" value="4"
+                    class="w-12 px-1.5 py-0.5 rounded border border-slate-300 bg-white font-mono text-center text-xs">
+                </label>
+              </div>
+              <div class="flex gap-1.5">
+                <button onclick="stepTabuSearch()"
+                  class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-navy border border-slate-300 text-xs font-bold transition">
+                  Langkah Berikutnya
+                </button>
+                <button onclick="toggleAutoTabu()" id="ts-btn-auto"
+                  class="px-3 py-1.5 rounded-lg bg-royal-600 hover:bg-royal-700 text-white text-xs font-bold transition">
+                  Otomatis
+                </button>
+                <button onclick="initTabuGrid()"
+                  class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <!-- Canvas Matriks 6x6 TS -->
+            <div class="relative h-56 bg-white rounded-xl border border-slate-200 overflow-hidden cursor-pointer">
+              <canvas id="canvas-ts"></canvas>
+            </div>
+            <div id="ts-log-status"
+              class="text-[11px] font-mono text-slate-600 bg-white px-3 py-1.5 rounded-lg border border-slate-200">
+              Status: Klik sel manapun untuk memindahkan agen, atau tekan "Langkah Berikutnya".
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- DIAGRAM ALUR SVG INTERAKTIF HYBRID SA-TS -->
+      <div class="academic-card rounded-2xl p-6 sm:p-8 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Diagram Alur 2.3</span>
+            <h3 class="text-lg font-extrabold text-navy">Integrasi Fase Simulated Annealing dan Tabu Search</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Klik setiap blok tahapan pada diagram untuk meninjau rincian
+              mekanisme algoritmiknya.</p>
+          </div>
+          <button onclick="advanceSATSFlow()"
+            class="px-3.5 py-2 rounded-xl bg-navy hover:bg-slate-800 text-white text-xs font-bold self-start transition">
+            Tahap Selanjutnya
+          </button>
+        </div>
+
+        <!-- SVG Flowchart -->
+        <div class="overflow-x-auto pb-2">
+          <svg class="w-full min-w-[680px] h-28" viewBox="0 0 800 110" fill="none">
+            <!-- Garis Penghubung -->
+            <line x1="150" y1="55" x2="210" y2="55" stroke="#94A3B8" stroke-width="2" />
+            <polygon points="210,50 218,55 210,60" fill="#94A3B8" />
+
+            <line x1="368" y1="55" x2="428" y2="55" stroke="#94A3B8" stroke-width="2" />
+            <polygon points="428,50 436,55 428,60" fill="#94A3B8" />
+
+            <line x1="586" y1="55" x2="646" y2="55" stroke="#94A3B8" stroke-width="2" />
+            <polygon points="646,50 654,55 646,60" fill="#94A3B8" />
+
+            <!-- Node 1 -->
+            <g onclick="selectSATSFlow(0)" class="cursor-pointer">
+              <rect id="sats-node-0" x="10" y="20" width="140" height="70" rx="12" fill="#0F172A" stroke="#0F172A"
+                stroke-width="2" />
+              <text id="sats-txt1-0" x="80" y="48" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700"
+                font-family="Plus Jakarta Sans">1. Inisialisasi</text>
+              <text id="sats-txt2-0" x="80" y="66" text-anchor="middle" fill="#CBD5E1" font-size="9.5"
+                font-family="Plus Jakarta Sans">Solusi Awal &amp; T0</text>
+            </g>
+
+            <!-- Node 2 -->
+            <g onclick="selectSATSFlow(1)" class="cursor-pointer">
+              <rect id="sats-node-1" x="220" y="20" width="148" height="70" rx="12" fill="#FFFFFF" stroke="#CBD5E1"
+                stroke-width="1.5" />
+              <text id="sats-txt1-1" x="294" y="48" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="700"
+                font-family="Plus Jakarta Sans">2. Bangkitkan Tetangga</text>
+              <text id="sats-txt2-1" x="294" y="66" text-anchor="middle" fill="#64748B" font-size="9.5"
+                font-family="Plus Jakarta Sans">Filter Tabu List (TS)</text>
+            </g>
+
+            <!-- Node 3 -->
+            <g onclick="selectSATSFlow(2)" class="cursor-pointer">
+              <rect id="sats-node-2" x="438" y="20" width="148" height="70" rx="12" fill="#FFFFFF" stroke="#CBD5E1"
+                stroke-width="1.5" />
+              <text id="sats-txt1-2" x="512" y="48" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="700"
+                font-family="Plus Jakarta Sans">3. Seleksi Metropolis</text>
+              <text id="sats-txt2-2" x="512" y="66" text-anchor="middle" fill="#64748B" font-size="9.5"
+                font-family="Plus Jakarta Sans">Evaluasi exp(-ΔE/T)</text>
+            </g>
+
+            <!-- Node 4 -->
+            <g onclick="selectSATSFlow(3)" class="cursor-pointer">
+              <rect id="sats-node-3" x="656" y="20" width="134" height="70" rx="12" fill="#FFFFFF" stroke="#CBD5E1"
+                stroke-width="1.5" />
+              <text id="sats-txt1-3" x="723" y="48" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="700"
+                font-family="Plus Jakarta Sans">4. Pembaruan</text>
+              <text id="sats-txt2-3" x="723" y="66" text-anchor="middle" fill="#64748B" font-size="9.5"
+                font-family="Plus Jakarta Sans">Tabu &amp; Suhu (α·T)</text>
+            </g>
+          </svg>
+        </div>
+
+        <div id="sats-flow-desc"
+          class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-navy leading-relaxed">
+          <!-- Keterangan tahap aktif -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 3: MATERI & ANIMASI HYBRID GA-GWO
+         ===================================================================== -->
+    <section id="tab3" class="tab-section hidden space-y-8">
+
+      <!-- Pengantar Teori Hybrid GA-GWO -->
+      <div class="academic-card rounded-2xl p-6 sm:p-8 space-y-3">
+        <span
+          class="inline-flex items-center gap-1.5 text-xs font-bold text-royal-700 bg-royal-50 border border-royal-100 px-3 py-1 rounded-full">
+          Bagian 03 • Metaheuristik Berbasis Populasi &amp; Kecerdasan Kawanan
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-navy">
+          Arsitektur Hybrid Genetic Algorithm – Grey Wolf Optimization (GA-GWO)
+        </h2>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed max-w-4xl">
+          <strong>Hybrid GA-GWO</strong> memadukan kecepatan konvergensi terarah dari <em>Grey Wolf Optimization</em>
+          (GWO) dengan keragaman genetik dari <em>Genetic Algorithm</em> (GA). GWO meniru struktur kepemimpinan sosial
+          dan mekanisme pengepungan mangsa oleh kawanan serigala abu-abu, sementara operator pindah silang
+          (<em>crossover</em>) dan mutasi (<em>mutation</em>) pada GA disuntikkan untuk mencegah konvergensi prematur
+          pada populasi.
+        </p>
+      </div>
+
+      <!-- Dua Panel Animasi Terpisah: GA & GWO -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- ANIMASI 1: GENETIC ALGORITHM (EVOLUSI KROMOSOM) -->
+        <article class="academic-card rounded-2xl p-6 flex flex-col justify-between space-y-5">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span
+                class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">Animasi
+                3.1 • Genetic Algorithm (GA)</span>
+              <span class="text-xs font-mono text-slate-500">Operator Evolusioner</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-navy">Evolusi Kromosom Penjadwalan Antar Generasi</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Setiap individu direpresentasikan sebagai vektor kromosom di mana indeks elemen menunjukkan nomor
+              <em>Task</em> dan nilai gen menunjukkan alokasi <em>VM</em>. Nilai <em>Fitness</em> dihitung berdasarkan
+              efisiensi <em>Makespan</em> jadwal tersebut.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-navy">Generasi Populasi: <strong id="ga-gen-num"
+                  class="font-mono text-emerald-700">1</strong></span>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="runGASelection()"
+                  class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-navy border border-slate-300 text-xs font-bold transition">
+                  Seleksi Turnamen
+                </button>
+                <button onclick="runGACrossover()"
+                  class="px-2.5 py-1.5 rounded-lg bg-royal-600 hover:bg-royal-700 text-white text-xs font-bold transition">
+                  Crossover
+                </button>
+                <button onclick="runGAMutation()"
+                  class="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">
+                  Mutasi Acak
+                </button>
+                <button onclick="resetGAPopulation()"
+                  class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <!-- Slider Geser Titik Potong Crossover -->
+            <div class="flex items-center gap-3 bg-white px-3 py-2 rounded-lg border border-slate-200">
+              <span class="text-[11px] font-bold text-slate-600 whitespace-nowrap">Geser Titik Potong:</span>
+              <input type="range" id="ga-cut-slider" min="1" max="5" step="1" value="3"
+                oninput="setGACutPoint(this.value)" class="flex-grow cursor-pointer">
+              <span id="ga-cut-lbl" class="font-mono text-[11px] font-bold text-royal-700 w-12 text-right">Gen 3</span>
+            </div>
+
+            <!-- Daftar Kromosom Interaktif -->
+            <div id="ga-chromosome-board" class="space-y-2">
+              <!-- Dirender melalui JavaScript -->
+            </div>
+
+            <div id="ga-step-info"
+              class="text-[11px] text-slate-600 bg-white px-3 py-2 rounded-lg border border-slate-200 leading-relaxed">
+              Interaksi: <strong>Geser slider titik potong</strong> untuk memindah garis crossover, atau <strong>klik
+                langsung badge VM</strong> pada kromosom untuk memutasikan gen secara manual!
+            </div>
+          </div>
+        </article>
+
+        <!-- ANIMASI 2: GREY WOLF OPTIMIZATION (RADAR 2D HIERARKI SERIGALA) -->
+        <article class="academic-card rounded-2xl p-6 flex flex-col justify-between space-y-5">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span
+                class="text-xs font-bold px-2.5 py-1 rounded-lg bg-royal-50 text-royal-700 border border-royal-200">Animasi
+                3.2 • Grey Wolf Optimization (GWO)</span>
+              <span class="text-xs font-mono text-slate-500">Hierarki &alpha;, &beta;, &delta;, &omega;</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-navy">Radar Vektor Pengepungan &amp; Hierarki Sosial Serigala</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Pencarian dipandu oleh tiga solusi terbaik: <strong>Alpha (&alpha;)</strong> sebagai pemimpin utama,
+              <strong>Beta (&beta;)</strong> sebagai wakil terbaik kedua, dan <strong>Delta (&delta;)</strong> sebagai
+              pengintai terbaik ketiga, sedangkan anggota <strong>Omega (&omega;)</strong> memperbarui posisinya
+              mengikuti rata-rata koordinat ketiga pemimpin tersebut.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs font-bold text-navy">
+                <span>Vektor (<code class="text-royal-700">a</code>): <strong id="gwo-lbl-a"
+                    class="font-mono">1.50</strong></span>
+                <span id="gwo-mode-badge"
+                  class="px-2 py-0.5 rounded bg-royal-50 text-royal-700 border border-royal-200 text-[10px]">Fase
+                  Eksplorasi</span>
+              </div>
+              <div class="flex gap-1.5">
+                <button onclick="toggleGWOPause()" id="gwo-btn-pause"
+                  class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-navy border border-slate-300 text-xs font-bold transition">
+                  Jeda
+                </button>
+                <button onclick="resetGWOPack()"
+                  class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-navy border border-slate-300 text-xs font-bold transition">
+                  Sebar Ulang
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-600">
+              <span>Eksploitasi (0.1)</span>
+              <input type="range" id="gwo-slider-a" min="0.1" max="2.0" step="0.1" value="1.5"
+                oninput="updateGWOA(this.value)" class="flex-grow cursor-pointer">
+              <span>Eksplorasi (2.0)</span>
+            </div>
+
+            <!-- Canvas Radar 2D GWO -->
+            <div
+              class="relative h-56 bg-white rounded-xl border border-slate-200 overflow-hidden cursor-grab active:cursor-grabbing">
+              <canvas id="canvas-gwo"></canvas>
+            </div>
+            <p class="text-[11px] text-slate-500">
+              Interaksi: <strong>Seret (drag) atau klik</strong> di mana saja pada radar untuk memindahkan mangsa secara
+              langsung, dan arahkan kursor ke serigala untuk melihat jaraknya!
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <!-- DIAGRAM ALUR SVG INTERAKTIF HYBRID GA-GWO -->
+      <div class="academic-card rounded-2xl p-6 sm:p-8 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-royal-700">Diagram Alur 3.3</span>
+            <h3 class="text-lg font-extrabold text-navy">Integrasi Pembaruan Posisi GWO dan Operator Genetika GA</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Klik setiap blok tahapan pada diagram untuk meninjau rincian
+              mekanisme algoritmiknya.</p>
+          </div>
+          <button onclick="advanceGAGWOFlow()"
+            class="px-3.5 py-2 rounded-xl bg-royal-600 hover:bg-royal-700 text-white text-xs font-bold self-start transition">
+            Tahap Selanjutnya
+          </button>
+        </div>
+
+        <div class="overflow-x-auto pb-2">
+          <svg class="w-full min-w-[680px] h-28" viewBox="0 0 800 110" fill="none">
+            <line x1="150" y1="55" x2="210" y2="55" stroke="#94A3B8" stroke-width="2" />
+            <polygon points="210,50 218,55 210,60" fill="#94A3B8" />
+
+            <line x1="368" y1="55" x2="428" y2="55" stroke="#94A3B8" stroke-width="2" />
+            <polygon points="428,50 436,55 428,60" fill="#94A3B8" />
+
+            <line x1="586" y1="55" x2="646" y2="55" stroke="#94A3B8" stroke-width="2" />
+            <polygon points="646,50 654,55 646,60" fill="#94A3B8" />
+
+            <!-- Node 1 -->
+            <g onclick="selectGAGWOFlow(0)" class="cursor-pointer">
+              <rect id="gagwo-node-0" x="10" y="20" width="140" height="70" rx="12" fill="#2563EB" stroke="#1D4ED8"
+                stroke-width="2" />
+              <text id="gagwo-txt1-0" x="80" y="48" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700"
+                font-family="Plus Jakarta Sans">1. Populasi Awal</text>
+              <text id="gagwo-txt2-0" x="80" y="66" text-anchor="middle" fill="#DBEAFE" font-size="9.5"
+                font-family="Plus Jakarta Sans">Encoding Kromosom</text>
+            </g>
+
+            <!-- Node 2 -->
+            <g onclick="selectGAGWOFlow(1)" class="cursor-pointer">
+              <rect id="gagwo-node-1" x="220" y="20" width="148" height="70" rx="12" fill="#FFFFFF" stroke="#CBD5E1"
+                stroke-width="1.5" />
+              <text id="gagwo-txt1-1" x="294" y="48" text-anchor="middle" fill="#0F172A" font-size="11"
+                font-weight="700" font-family="Plus Jakarta Sans">2. Pemeringkatan</text>
+              <text id="gagwo-txt2-1" x="294" y="66" text-anchor="middle" fill="#64748B" font-size="9.5"
+                font-family="Plus Jakarta Sans">Penentuan α, β, dan δ</text>
+            </g>
+
+            <!-- Node 3 -->
+            <g onclick="selectGAGWOFlow(2)" class="cursor-pointer">
+              <rect id="gagwo-node-2" x="438" y="20" width="148" height="70" rx="12" fill="#FFFFFF" stroke="#CBD5E1"
+                stroke-width="1.5" />
+              <text id="gagwo-txt1-2" x="512" y="48" text-anchor="middle" fill="#0F172A" font-size="11"
+                font-weight="700" font-family="Plus Jakarta Sans">3. Pengepungan GWO</text>
+              <text id="gagwo-txt2-2" x="512" y="66" text-anchor="middle" fill="#64748B" font-size="9.5"
+                font-family="Plus Jakarta Sans">Update Posisi Omega</text>
+            </g>
+
+            <!-- Node 4 -->
+            <g onclick="selectGAGWOFlow(3)" class="cursor-pointer">
+              <rect id="gagwo-node-3" x="656" y="20" width="134" height="70" rx="12" fill="#FFFFFF" stroke="#CBD5E1"
+                stroke-width="1.5" />
+              <text id="gagwo-txt1-3" x="723" y="48" text-anchor="middle" fill="#0F172A" font-size="11"
+                font-weight="700" font-family="Plus Jakarta Sans">4. Operator GA</text>
+              <text id="gagwo-txt2-3" x="723" y="66" text-anchor="middle" fill="#64748B" font-size="9.5"
+                font-family="Plus Jakarta Sans">Crossover &amp; Mutasi</text>
+            </g>
+          </svg>
+        </div>
+
+        <div id="gagwo-flow-desc"
+          class="p-4 rounded-xl bg-royal-50 border border-royal-200 text-xs sm:text-sm text-navy leading-relaxed">
+          <!-- Keterangan tahap aktif -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 4: LABORATORIUM SIMULASI KOMPARASI TASK & VM + EKSPOR CSV
+         ===================================================================== -->
+    <section id="tab4" class="tab-section hidden space-y-6">
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- PANEL KONFIGURASI PARAMETER (4 Kolom) -->
+        <aside class="lg:col-span-4 academic-card rounded-2xl p-6 space-y-5">
+          <div class="border-b border-slate-200 pb-3.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-royal-700">Bagian 04 • Pengujian
+              Eksperimental</span>
+            <h2 class="text-lg font-extrabold text-navy mt-0.5">Konfigurasi Parameter Simulasi</h2>
+            <p class="text-xs text-slate-500 mt-1">Tentukan spesifikasi beban kerja komputasi awan dan parameter
+              algoritma metaheuristik.</p>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-slate-700">Jumlah Task (10 – 100)</span>
+                <span id="cfg-lbl-tasks" class="font-mono text-royal-700">50 Task</span>
+              </div>
+              <input type="range" id="cfg-tasks" min="10" max="100" step="5" value="50"
+                oninput="document.getElementById('cfg-lbl-tasks').textContent = this.value + ' Task'"
+                class="w-full cursor-pointer">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-slate-700">Jumlah Virtual Machine (3 – 10)</span>
+                <span id="cfg-lbl-vms" class="font-mono text-royal-700">5 VM</span>
+              </div>
+              <input type="range" id="cfg-vms" min="3" max="10" step="1" value="5"
+                oninput="document.getElementById('cfg-lbl-vms').textContent = this.value + ' VM'"
+                class="w-full cursor-pointer">
+            </div>
+
+            <div>
+              <label for="cfg-dist" class="block text-xs font-bold text-slate-700 mb-1.5">Distribusi Beban Kerja
+                Task</label>
+              <select id="cfg-dist"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-navy focus:outline-none focus:border-royal-600">
+                <option value="uniform">Seragam (1.500 – 2.500 MI)</option>
+                <option value="random">Acak Merata (1.000 – 6.000 MI)</option>
+                <option value="skewed" selected>Berat Sebelah / Skewed (Dominan Ringan + Lonjakan Berat)</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-slate-700">Jumlah Iterasi (20 – 200)</span>
+                <span id="cfg-lbl-iters" class="font-mono text-navy">100 Iterasi</span>
+              </div>
+              <input type="range" id="cfg-iters" min="20" max="200" step="10" value="100"
+                oninput="document.getElementById('cfg-lbl-iters').textContent = this.value + ' Iterasi'"
+                class="w-full cursor-pointer">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-slate-700">Ukuran Populasi / Kandidat</span>
+                <span id="cfg-lbl-pop" class="font-mono text-navy">24</span>
+              </div>
+              <input type="range" id="cfg-pop" min="10" max="50" step="2" value="24"
+                oninput="document.getElementById('cfg-lbl-pop').textContent = this.value" class="w-full cursor-pointer">
+            </div>
+          </div>
+
+          <!-- Tombol Eksekusi & Unduh CSV -->
+          <div class="space-y-2.5 pt-2 border-t border-slate-200">
+            <button onclick="executeComparisonSimulation()"
+              class="w-full py-3 px-4 rounded-xl bg-navy hover:bg-slate-800 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-sm">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="5 3 19 12 5 21 5 3" />
+              </svg>
+              <span>Jalankan Simulasi Komparasi</span>
+            </button>
+            <button onclick="exportSimulationCSV()"
+              class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 text-navy border border-slate-300 font-bold text-xs flex items-center justify-center gap-2 transition">
+              <svg class="w-4 h-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Unduh Laporan CSV</span>
+            </button>
+          </div>
+        </aside>
+
+        <!-- PANEL OUTPUT VISUAL & METRIK (8 Kolom) -->
+        <div class="lg:col-span-8 space-y-6">
+
+          <!-- 4 Kartu Perbandingan Metrik -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="academic-card rounded-2xl p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase text-slate-500">Makespan (detik)</span>
+                <span id="win-ms"
+                  class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">--</span>
+              </div>
+              <div class="mt-3 space-y-1.5 font-mono text-xs">
+                <div class="flex justify-between"><span class="text-emerald-700 font-bold">SA-TS:</span> <strong
+                    id="res-sats-ms">--</strong></div>
+                <div class="flex justify-between"><span class="text-royal-700 font-bold">GA-GWO:</span> <strong
+                    id="res-gagwo-ms">--</strong></div>
+              </div>
+            </div>
+
+            <div class="academic-card rounded-2xl p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase text-slate-500">Throughput (task/s)</span>
+                <span id="win-tp" class="text-[10px] font-bold px-2 py-0.5 rounded bg-royal-50 text-royal-700">--</span>
+              </div>
+              <div class="mt-3 space-y-1.5 font-mono text-xs">
+                <div class="flex justify-between"><span class="text-emerald-700 font-bold">SA-TS:</span> <strong
+                    id="res-sats-tp">--</strong></div>
+                <div class="flex justify-between"><span class="text-royal-700 font-bold">GA-GWO:</span> <strong
+                    id="res-gagwo-tp">--</strong></div>
+              </div>
+            </div>
+
+            <div class="academic-card rounded-2xl p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase text-slate-500">Utilization (%)</span>
+                <span id="win-ut"
+                  class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">--</span>
+              </div>
+              <div class="mt-3 space-y-1.5 font-mono text-xs">
+                <div class="flex justify-between"><span class="text-emerald-700 font-bold">SA-TS:</span> <strong
+                    id="res-sats-ut">--</strong></div>
+                <div class="flex justify-between"><span class="text-royal-700 font-bold">GA-GWO:</span> <strong
+                    id="res-gagwo-ut">--</strong></div>
+              </div>
+            </div>
+
+            <div class="academic-card rounded-2xl p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase text-slate-500">Energi (Joule)</span>
+                <span id="win-en" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700">--</span>
+              </div>
+              <div class="mt-3 space-y-1.5 font-mono text-xs">
+                <div class="flex justify-between"><span class="text-emerald-700 font-bold">SA-TS:</span> <strong
+                    id="res-sats-en">--</strong></div>
+                <div class="flex justify-between"><span class="text-royal-700 font-bold">GA-GWO:</span> <strong
+                    id="res-gagwo-en">--</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabel Perbandingan Terukur -->
+          <div class="academic-card rounded-2xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70">
+              <h3 class="text-sm font-extrabold text-navy">Tabel Ringkasan Evaluasi Kinerja Penjadwalan</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 font-bold">
+                    <th class="py-2.5 px-4">Parameter Evaluasi</th>
+                    <th class="py-2.5 px-4 text-emerald-700">Hybrid SA-TS</th>
+                    <th class="py-2.5 px-4 text-royal-700">Hybrid GA-GWO</th>
+                    <th class="py-2.5 px-4">Selisih Relatif</th>
+                  </tr>
+                </thead>
+                <tbody id="comparison-table-body" class="divide-y divide-slate-100 font-mono">
+                  <!-- Dirender melalui JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Scrubber Timeline Iterasi Interaktif -->
+          <div class="academic-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-navy">Timeline Konvergensi Interaktif (Geser Iterasi)</h3>
+                <p class="text-[11px] text-slate-500">Geser slider untuk memeriksa penurunan Makespan dari iterasi 1
+                  hingga akhir, atau tekan Putar.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
+                  Iterasi: <strong id="lab-scrub-iter" class="text-navy">100</strong> |
+                  <span class="text-emerald-700 font-bold">SA-TS: <span id="lab-scrub-sats">--</span></span> |
+                  <span class="text-royal-700 font-bold">GA-GWO: <span id="lab-scrub-gagwo">--</span></span>
+                </span>
+                <button onclick="toggleLabScrubPlay()" id="lab-btn-play"
+                  class="px-3 py-1.5 rounded-lg bg-royal-600 hover:bg-royal-700 text-white text-xs font-bold transition">
+                  Putar
+                </button>
+              </div>
+            </div>
+            <input type="range" id="lab-scrub-slider" min="0" max="100" step="1" value="100"
+              oninput="onLabScrubChange(this.value)" class="w-full cursor-pointer">
+          </div>
+
+          <!-- Grafik 1 & Grafik 2 -->
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <!-- Grafik Garis Kurva Konvergensi -->
+            <div class="academic-card rounded-2xl p-5">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div>
+                  <h3 class="text-sm font-extrabold text-navy">Kurva Konvergensi Makespan</h3>
+                  <p class="text-[11px] text-slate-500">Arahkan kursor pada grafik untuk melihat nilai per iterasi</p>
+                </div>
+                <div class="flex items-center gap-3 text-[11px] font-bold">
+                  <span class="flex items-center gap-1 text-emerald-700"><span
+                      class="w-3 h-0.5 bg-emerald-600 inline-block"></span> SA-TS</span>
+                  <span class="flex items-center gap-1 text-royal-700"><span
+                      class="w-3 h-0.5 bg-royal-600 inline-block"></span> GA-GWO</span>
+                </div>
+              </div>
+              <div class="relative h-56 bg-slate-50 rounded-xl border border-slate-200 p-2">
+                <canvas id="chart-convergence"></canvas>
+                <div id="conv-tooltip"
+                  class="hidden pointer-events-none absolute z-10 px-2.5 py-1.5 rounded-lg bg-navy/95 text-white text-[10px] font-mono shadow-lg whitespace-nowrap">
+                </div>
+              </div>
+            </div>
+
+            <!-- Grafik Batang Distribusi Beban Kerja per VM -->
+            <div class="academic-card rounded-2xl p-5">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div>
+                  <h3 class="text-sm font-extrabold text-navy">Distribusi Beban Kerja per VM</h3>
+                  <p class="text-[11px] text-slate-500">Arahkan kursor pada batang untuk rincian waktu &amp; jumlah task
+                  </p>
+                </div>
+                <div class="flex items-center gap-3 text-[11px] font-bold">
+                  <span class="flex items-center gap-1 text-emerald-700"><span
+                      class="w-2.5 h-2.5 bg-emerald-600 rounded-sm inline-block"></span> SA-TS</span>
+                  <span class="flex items-center gap-1 text-royal-700"><span
+                      class="w-2.5 h-2.5 bg-royal-600 rounded-sm inline-block"></span> GA-GWO</span>
+                </div>
+              </div>
+              <div class="relative h-56 bg-slate-50 rounded-xl border border-slate-200 p-2">
+                <canvas id="chart-vmload"></canvas>
+                <div id="vmload-tooltip"
+                  class="hidden pointer-events-none absolute z-10 px-2.5 py-1.5 rounded-lg bg-navy/95 text-white text-[10px] font-mono shadow-lg whitespace-nowrap">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visualisasi Gantt Chart Jadwal Akhir (Switch SA-TS / GA-GWO) -->
+          <div class="academic-card rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-navy">Peta Alokasi Task per VM (Gantt Explorer)</h3>
+                <p class="text-[11px] text-slate-500">Bandingkan susunan tugas pada tiap VM antara Hybrid SA-TS dan
+                  Hybrid GA-GWO.</p>
+              </div>
+              <div class="flex p-1 bg-slate-100 rounded-lg border border-slate-200 gap-1">
+                <button onclick="setLabGanttAlgo('sats')" id="gantt-btn-sats"
+                  class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-600 text-white transition">Hybrid
+                  SA-TS</button>
+                <button onclick="setLabGanttAlgo('gagwo')" id="gantt-btn-gagwo"
+                  class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-600 hover:text-navy transition">Hybrid
+                  GA-GWO</button>
+              </div>
+            </div>
+            <div id="lab-gantt-board" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+              <!-- Dirender melalui JavaScript -->
+            </div>
+          </div>
+
+          <!-- Kesimpulan Analisis Otomatis -->
+          <div class="academic-card rounded-2xl p-5 sm:p-6 bg-slate-50/70 space-y-2">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-royal-700" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+              <h3 class="text-sm font-extrabold text-navy">Kesimpulan Analisis Hasil Simulasi</h3>
+            </div>
+            <p id="formal-conclusion-text" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <!-- Diisi otomatis setelah simulasi berjalan -->
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- NOTIFIKASI TOAST NON-INTRUSIF -->
+  <div id="status-toast"
+    class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-navy text-white text-xs font-semibold shadow-lg border border-slate-700">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2.5">
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+    <span id="status-toast-msg">Operasi berhasil dijalankan.</span>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-200 bg-white py-5 mt-12">
+    <div
+      class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>Mata Kuliah <strong class="text-navy">Strategi Optimasi Komputasi Awan</strong> — Simulasi Interaktif
+        Penjadwalan Tugas</p>
+      <p class="font-mono text-slate-600">Hybrid SA-TS &amp; Hybrid GA-GWO</p>
+    </div>
+  </footer>
+
+  <!-- =======================================================================
+       JAVASCRIPT: LOGIKA SIMULASI, VISUALISASI CANVAS/SVG & EKSPOR CSV
+       ======================================================================= -->
+  <script>
+    /* -----------------------------------------------------------------------
+       1. UTILITAS ANTARMUKA & NAVIGASI TAB
+       ----------------------------------------------------------------------- */
+    function notifyUser(message) {
+      const el = document.getElementById('status-toast');
+      document.getElementById('status-toast-msg').textContent = message;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 3200);
+    }
+
+    const TAB_ORDER = ['tab1', 'tab2', 'tab3', 'tab4'];
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('tab-btn-active');
+        btn.classList.add('text-slate-600');
+      });
+
+      const targetSec = document.getElementById(tabId);
+      targetSec.classList.remove('hidden');
+      const activeBtn = document.getElementById('btn-' + tabId);
+      activeBtn.classList.add('tab-btn-active');
+      activeBtn.classList.remove('text-slate-600');
+
+      if (tabId === 'tab2') {
+        renderSACanvas();
+        renderTabuCanvas();
+      } else if (tabId === 'tab3') {
+        renderGWOCanvas();
+      } else if (tabId === 'tab4') {
+        drawConvergenceGraph();
+        drawVMLoadGraph();
+      }
+    }
+
+    // Swipe kiri/kanan pada mobile & tombol panah keyboard (Alt+Arrow) untuk pindah tab
+    (function setupSwipeNavigation() {
+      let touchStartX = 0;
+      let touchStartY = 0;
+      document.addEventListener('touchstart', e => {
+        if (e.target.closest('canvas, input, .task-chip')) return;
+        touchStartX = e.changedTouches[0].clientX;
+        touchStartY = e.changedTouches[0].clientY;
+      }, { passive: true });
+      document.addEventListener('touchend', e => {
+        if (e.target.closest('canvas, input, .task-chip')) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 75 && Math.abs(dy) < 50) {
+          const curr = TAB_ORDER.findIndex(id => !document.getElementById(id).classList.contains('hidden'));
+          if (dx < 0 && curr < TAB_ORDER.length - 1) switchTab(TAB_ORDER[curr + 1]);
+          else if (dx > 0 && curr > 0) switchTab(TAB_ORDER[curr - 1]);
+        }
+      }, { passive: true });
+    })();
+
+    function showArchInfo(part) {
+      const box = document.getElementById('arch-tooltip');
+      if (!box) return;
+      const info = {
+        queue: '<strong>Antrean Task:</strong> Kumpulan tugas (Cloudlet) dengan panjang instruksi (MI) heterogen yang menunggu dijadwalkan oleh broker.',
+        scheduler: '<strong>Cloud Scheduler (Metaheuristik):</strong> Otak optimasi (SA-TS / GA-GWO) yang mencari pemetaan Task ke VM terbaik agar Makespan minimal.',
+        vm: '<strong>Klaster Virtual Machine:</strong> Node eksekusi dengan kapasitas berbeda (MIPS). Penjadwalan buruk membuat satu VM overload sementara VM lain idle.'
+      };
+      box.innerHTML = info[part] || '';
+    }
+
+    function prepareCanvas(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return null;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return null;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      return { ctx, w: rect.width, h: rect.height, canvas };
+    }
+
+    /* -----------------------------------------------------------------------
+       2. TAB 1: SIMULASI ALOKASI TASK KE 4 NODE SERVER VM
+       ----------------------------------------------------------------------- */
+    let t1Nodes = [
+      { id: 1, name: 'VM-01', mips: 2500, tasks: [6000, 3000] },
+      { id: 2, name: 'VM-02', mips: 2000, tasks: [3000] },
+      { id: 3, name: 'VM-03', mips: 1800, tasks: [] },
+      { id: 4, name: 'VM-04', mips: 1500, tasks: [] }
+    ];
+
+    function buildServerNodeSVG(status) {
+      const accent = status === 'overload' ? '#D97706' : status === 'active' ? '#059669' : '#94A3B8';
+      const fillBg = status === 'overload' ? '#FFFBEB' : status === 'active' ? '#ECFDF5' : '#F8FAFC';
+      const ledCls = status !== 'idle' ? 'server-led-active' : '';
+      return `
+        <svg class="w-12 h-12 shrink-0" viewBox="0 0 56 56" fill="none">
+          <rect x="6" y="8" width="44" height="16" rx="4" fill="${fillBg}" stroke="#0F172A" stroke-width="1.6"/>
+          <circle cx="14" cy="16" r="2.5" fill="${accent}" class="${ledCls}"/>
+          <line x1="22" y1="16" x2="42" y2="16" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/>
+
+          <rect x="6" y="30" width="44" height="16" rx="4" fill="${fillBg}" stroke="#0F172A" stroke-width="1.6"/>
+          <circle cx="14" cy="38" r="2.5" fill="${accent}" class="${ledCls}"/>
+          <line x1="22" y1="38" x2="42" y2="38" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    let draggedTaskInfo = null;
+
+    function t1UpdateMips(vmIdx, newMips) {
+      t1Nodes[vmIdx].mips = parseInt(newMips, 10);
+      renderT1Cluster();
+    }
+
+    function t1OnDragStart(e, vmIdx, taskIdx) {
+      draggedTaskInfo = { vmIdx, taskIdx };
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', `${vmIdx}:${taskIdx}`);
+      setTimeout(() => e.target.classList.add('task-chip-dragging'), 0);
+    }
+
+    function t1OnDragEnd(e) {
+      e.target.classList.remove('task-chip-dragging');
+      document.querySelectorAll('.vm-drop-zone').forEach(el => el.classList.remove('drag-over'));
+    }
+
+    function t1OnDragOver(e, targetVmIdx) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      const zone = document.getElementById('t1-vm-card-' + targetVmIdx);
+      if (zone) zone.classList.add('drag-over');
+    }
+
+    function t1OnDragLeave(targetVmIdx) {
+      const zone = document.getElementById('t1-vm-card-' + targetVmIdx);
+      if (zone) zone.classList.remove('drag-over');
+    }
+
+    function t1OnDrop(e, targetVmIdx) {
+      e.preventDefault();
+      t1OnDragLeave(targetVmIdx);
+      if (!draggedTaskInfo) return;
+      const { vmIdx, taskIdx } = draggedTaskInfo;
+      draggedTaskInfo = null;
+      if (vmIdx === targetVmIdx) return;
+      const [movedMi] = t1Nodes[vmIdx].tasks.splice(taskIdx, 1);
+      if (movedMi !== undefined) {
+        t1Nodes[targetVmIdx].tasks.push(movedMi);
+        renderT1Cluster();
+        notifyUser(`Task ${(movedMi / 1000).toFixed(1)}k MI dipindahkan ke ${t1Nodes[targetVmIdx].name}.`);
+      }
+    }
+
+    function renderT1Cluster() {
+      const container = document.getElementById('t1-vm-container');
+      if (!container) return;
+
+      const execTimes = t1Nodes.map(vm => vm.tasks.reduce((sum, mi) => sum + mi / vm.mips, 0));
+      const makespan = Math.max(...execTimes, 0);
+      const totalTasks = t1Nodes.reduce((sum, vm) => sum + vm.tasks.length, 0);
+      const sumExec = execTimes.reduce((a, b) => a + b, 0);
+      const throughput = makespan > 0 ? totalTasks / makespan : 0;
+      const utilization = makespan > 0 ? (sumExec / (t1Nodes.length * makespan)) * 100 : 0;
+
+      // Daya aktif = 140 W, Daya idle = 50 W
+      const totalEnergy = execTimes.reduce((sum, t, idx) => {
+        const scale = t1Nodes[idx].mips / 2000;
+        const idle = Math.max(0, makespan - t);
+        return sum + (t * 140 * scale) + (idle * 50 * scale);
+      }, 0);
+
+      document.getElementById('t1-metric-ms').textContent = makespan.toFixed(2) + ' s';
+      document.getElementById('t1-metric-tp').textContent = throughput.toFixed(2) + ' task/s';
+      document.getElementById('t1-metric-ut').textContent = utilization.toFixed(1) + '%';
+      document.getElementById('t1-metric-en').textContent = totalEnergy.toFixed(1) + ' J';
+
+      container.innerHTML = t1Nodes.map((vm, idx) => {
+        const time = execTimes[idx];
+        const ratio = makespan > 0 ? (time / makespan) * 100 : 0;
+        let state = 'idle';
+        let statusLabel = 'Status: Diam (Idle)';
+        let badgeClass = 'bg-slate-100 text-slate-600';
+
+        if (time > 6.5) {
+          state = 'overload';
+          statusLabel = 'Status: Beban Tinggi';
+          badgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
+        } else if (time > 0) {
+          state = 'active';
+          statusLabel = 'Status: Aktif Optimal';
+          badgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        }
+
+        const taskBadges = vm.tasks.map((mi, tIdx) => {
+          const color = mi <= 3500 ? 'bg-royal-600' : mi <= 7000 ? 'bg-emerald-600' : 'bg-amber-600';
+          return `<span draggable="true" ondragstart="t1OnDragStart(event, ${idx}, ${tIdx})" ondragend="t1OnDragEnd(event)" class="task-chip inline-flex items-center gap-1 px-2 py-0.5 rounded ${color} text-white font-mono text-[10px] font-semibold shadow-sm" title="Geser ke VM lain atau klik × untuk hapus">${(mi / 1000).toFixed(1)}k<button onclick="event.stopPropagation(); t1RemoveTask(${idx}, ${tIdx})" class="ml-0.5 opacity-80 hover:opacity-100 font-bold" title="Hapus task">&times;</button></span>`;
+        }).join('');
+
+        return `
+          <div id="t1-vm-card-${idx}"
+               ondragover="t1OnDragOver(event, ${idx})"
+               ondragleave="t1OnDragLeave(${idx})"
+               ondrop="t1OnDrop(event, ${idx})"
+               class="vm-drop-zone p-4 rounded-2xl bg-slate-50 border-2 border-slate-200 flex flex-col justify-between gap-3">
+            <div class="flex items-center gap-3">
+              ${buildServerNodeSVG(state)}
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-1">
+                  <h4 class="font-extrabold text-navy text-sm">${vm.name}</h4>
+                  <span class="text-[11px] font-mono font-bold text-royal-700">${vm.mips} MIPS</span>
+                </div>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded border text-[10px] font-bold ${badgeClass}">${statusLabel}</span>
+              </div>
+            </div>
+
+            <!-- Slider Kapasitas MIPS VM -->
+            <div class="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+              <span class="text-[10px] font-bold text-slate-500">MIPS:</span>
+              <input type="range" min="1000" max="4000" step="100" value="${vm.mips}" oninput="t1UpdateMips(${idx}, this.value)" class="flex-grow h-1.5 cursor-pointer">
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs font-semibold text-slate-600">
+                <span>Waktu Eksekusi:</span>
+                <span class="font-mono font-bold text-navy">${time.toFixed(2)} detik</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div style="width: ${Math.round(ratio)}%" class="h-full ${state === 'overload' ? 'bg-amber-600' : 'bg-royal-600'} transition-all duration-300"></div>
+              </div>
+              <div class="min-h-[42px] p-2 rounded-xl bg-white border border-dashed border-slate-300 flex flex-wrap gap-1.5 items-center mt-2">
+                ${taskBadges || '<span class="text-[11px] text-slate-400">Lepaskan task di sini</span>'}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Render Live Mini Gantt Timeline
+      const ganttEl = document.getElementById('t1-gantt-container');
+      if (ganttEl) {
+        const scaleMax = Math.max(makespan, 1);
+        ganttEl.innerHTML = t1Nodes.map((vm, idx) => {
+          const blocks = vm.tasks.map((mi, tIdx) => {
+            const dur = mi / vm.mips;
+            const pct = (dur / scaleMax) * 100;
+            const bg = mi <= 3500 ? 'bg-royal-600' : mi <= 7000 ? 'bg-emerald-600' : 'bg-amber-600';
+            return `<div style="width: ${pct.toFixed(2)}%" class="h-5 ${bg} text-white text-[9px] font-mono font-bold flex items-center justify-center rounded-sm border-r border-white/40 truncate px-1" title="${vm.name} Task #${tIdx + 1}: ${(mi / 1000).toFixed(1)}k MI (${dur.toFixed(2)}s)">${dur.toFixed(1)}s</div>`;
+          }).join('');
+          return `
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-mono font-bold text-navy w-12 shrink-0">${vm.name}</span>
+              <div class="relative flex-1 h-6 bg-white rounded-md border border-slate-200 flex items-center p-0.5 overflow-hidden">
+                ${blocks || '<span class="text-[10px] text-slate-400 pl-2">Idle</span>'}
+                ${makespan > 0 ? '<div class="absolute right-0 top-0 bottom-0 w-0.5 border-r-2 border-dashed border-rose-500"></div>' : ''}
+              </div>
+              <span class="text-[11px] font-mono text-slate-600 w-14 text-right">${execTimes[idx].toFixed(2)}s</span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function t1AddTask(mi) {
+      const targetIdx = Math.floor(Math.random() * t1Nodes.length);
+      t1Nodes[targetIdx].tasks.push(mi);
+      renderT1Cluster();
+    }
+
+    function t1RemoveTask(vmIdx, taskIdx) {
+      t1Nodes[vmIdx].tasks.splice(taskIdx, 1);
+      renderT1Cluster();
+    }
+
+    function t1BalanceTasks() {
+      const allTasks = t1Nodes.flatMap(vm => vm.tasks).sort((a, b) => b - a);
+      t1Nodes.forEach(vm => vm.tasks = []);
+      allTasks.forEach(mi => {
+        let bestIdx = 0;
+        let minCompletion = Infinity;
+        t1Nodes.forEach((vm, idx) => {
+          const currentSec = vm.tasks.reduce((s, x) => s + x / vm.mips, 0);
+          const projected = currentSec + (mi / vm.mips);
+          if (projected < minCompletion) {
+            minCompletion = projected;
+            bestIdx = idx;
+          }
+        });
+        t1Nodes[bestIdx].tasks.push(mi);
+      });
+      renderT1Cluster();
+      notifyUser('Alokasi tugas telah diseimbangkan menggunakan heuristik Longest Processing Time (LPT).');
+    }
+
+    function t1ResetTasks() {
+      t1Nodes = [
+        { id: 1, name: 'VM-01', mips: 2500, tasks: [6000, 3000] },
+        { id: 2, name: 'VM-02', mips: 2000, tasks: [3000] },
+        { id: 3, name: 'VM-03', mips: 1800, tasks: [] },
+        { id: 4, name: 'VM-04', mips: 1500, tasks: [] }
+      ];
+      renderT1Cluster();
+    }
+
+    /* -----------------------------------------------------------------------
+       3. TAB 2: ANIMASI SIMULATED ANNEALING & TABU SEARCH
+       ----------------------------------------------------------------------- */
+    let saSim = {
+      x: 0.24,
+      displayX: 0.24,
+      temp: 100,
+      running: true,
+      trail: [0.24],
+      dragging: false,
+      lastTick: 0
+    };
+
+    function objectiveLandscape(x) {
+      const localOpt = -0.38 * Math.exp(-Math.pow((x - 0.24) / 0.10, 2));
+      const globalOpt = -0.88 * Math.exp(-Math.pow((x - 0.77) / 0.12, 2));
+      return 0.62 + 0.10 * Math.sin(x * 14) + localOpt + globalOpt;
+    }
+
+    function startSASimulation() {
+      saSim.temp = parseFloat(document.getElementById('sa-input-t0').value);
+      saSim.running = true;
+      const btn = document.getElementById('sa-btn-pause');
+      if (btn) btn.textContent = 'Jeda';
+    }
+
+    function toggleSAPause() {
+      saSim.running = !saSim.running;
+      const btn = document.getElementById('sa-btn-pause');
+      if (btn) btn.textContent = saSim.running ? 'Jeda' : 'Lanjut';
+    }
+
+    function stepSAOnce() {
+      saSim.running = false;
+      const btn = document.getElementById('sa-btn-pause');
+      if (btn) btn.textContent = 'Lanjut';
+      advanceSAParticle();
+      renderSACanvas();
+    }
+
+    function reheatSASimulation() {
+      saSim.temp = parseFloat(document.getElementById('sa-input-t0').value);
+      saSim.running = true;
+      const btn = document.getElementById('sa-btn-pause');
+      if (btn) btn.textContent = 'Jeda';
+      notifyUser('Suhu Simulated Annealing dipanaskan kembali ke nilai T0.');
+    }
+
+    function advanceSAParticle() {
+      const alpha = parseFloat(document.getElementById('sa-input-alpha').value);
+      const t0 = parseFloat(document.getElementById('sa-input-t0').value);
+      const stepRadius = 0.02 + (saSim.temp / t0) * 0.22;
+      const candX = Math.max(0.06, Math.min(0.94, saSim.x + (Math.random() * 2 - 1) * stepRadius));
+      const deltaE = objectiveLandscape(candX) - objectiveLandscape(saSim.x);
+      const boltzmann = deltaE < 0 ? 1 : Math.exp(-deltaE / Math.max(0.05, saSim.temp * 0.005));
+
+      if (Math.random() < boltzmann) {
+        saSim.x = candX;
+        saSim.trail.push(candX);
+        if (saSim.trail.length > 14) saSim.trail.shift();
+      }
+      saSim.temp = Math.max(0.5, saSim.temp * alpha);
+
+      document.getElementById('sa-curr-temp').textContent = saSim.temp.toFixed(2);
+      const sampleProb = Math.min(99, Math.max(1, Math.round(Math.exp(-0.20 / Math.max(0.05, saSim.temp * 0.005)) * 100)));
+      document.getElementById('sa-curr-prob').textContent = sampleProb + '%';
+    }
+
+    function setupSAInteractions() {
+      const canvas = document.getElementById('canvas-sa');
+      if (!canvas) return;
+      const setXFromPointer = (clientX) => {
+        const rect = canvas.getBoundingClientRect();
+        saSim.x = Math.max(0.06, Math.min(0.94, (clientX - rect.left) / rect.width));
+        saSim.trail.push(saSim.x);
+        if (saSim.trail.length > 14) saSim.trail.shift();
+        renderSACanvas();
+      };
+      canvas.addEventListener('pointerdown', e => {
+        saSim.dragging = true;
+        setXFromPointer(e.clientX);
+      });
+      window.addEventListener('pointermove', e => {
+        if (saSim.dragging) setXFromPointer(e.clientX);
+      });
+      window.addEventListener('pointerup', () => { saSim.dragging = false; });
+    }
+
+    function renderSACanvas(now = performance.now()) {
+      if (document.getElementById('tab2').classList.contains('hidden')) return;
+      const info = prepareCanvas('canvas-sa');
+      if (!info) return;
+      const { ctx, w, h } = info;
+      const t0 = parseFloat(document.getElementById('sa-input-t0').value);
+
+      if (saSim.running && !saSim.dragging && now - saSim.lastTick > 140) {
+        saSim.lastTick = now;
+        advanceSAParticle();
+      }
+      saSim.displayX += (saSim.x - saSim.displayX) * 0.24;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Kurva Lanskap Energi
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let px = 0; px <= w; px += 3) {
+        const py = h * (0.20 + objectiveLandscape(px / w) * 0.72);
+        ctx.lineTo(px, py);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(37, 99, 235, 0.08)';
+      ctx.fill();
+
+      ctx.beginPath();
+      for (let px = 0; px <= w; px += 3) {
+        const py = h * (0.20 + objectiveLandscape(px / w) * 0.72);
+        if (px === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Jejak partikel (breadcrumbs)
+      saSim.trail.forEach((tx, idx) => {
+        const alpha = (idx + 1) / saSim.trail.length * 0.45;
+        const px = tx * w;
+        const py = h * (0.20 + objectiveLandscape(tx) * 0.72) - 8;
+        ctx.beginPath();
+        ctx.arc(px, py, 3, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(37, 99, 235, ${alpha})`;
+        ctx.fill();
+      });
+
+      // Anotasi Lembah
+      ctx.font = '700 10px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#64748B';
+      ctx.fillText('Local Optimum', w * 0.24, h * 0.62);
+      ctx.fillStyle = '#047857';
+      ctx.fillText('Global Optimum', w * 0.77, h * 0.92);
+
+      // Partikel Pencarian SA (60fps smooth glide + pulsing heat aura)
+      const bx = saSim.displayX * w;
+      const by = h * (0.20 + objectiveLandscape(saSim.displayX) * 0.72) - 8;
+      const pulse = 1 + 0.14 * Math.sin(now * 0.008);
+
+      ctx.beginPath();
+      ctx.arc(bx, by, (9 + (saSim.temp / t0) * 11) * pulse, 0, Math.PI * 2);
+      ctx.fillStyle = saSim.temp > 30 ? 'rgba(217, 119, 6, 0.24)' : 'rgba(5, 150, 105, 0.24)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(bx, by, 7, 0, Math.PI * 2);
+      ctx.fillStyle = saSim.temp > 30 ? '#D97706' : '#059669';
+      ctx.fill();
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    // Matriks 6x6 Tabu Search
+    let tabuSim = {
+      grid: [],
+      r: 0,
+      c: 0,
+      tabuList: [],
+      path: [{ r: 0, c: 0 }],
+      iter: 0,
+      bestVal: Infinity,
+      autoTimer: null
+    };
+
+    function initTabuGrid() {
+      if (tabuSim.autoTimer) {
+        clearInterval(tabuSim.autoTimer);
+        tabuSim.autoTimer = null;
+        document.getElementById('ts-btn-auto').textContent = 'Otomatis';
+      }
+      // Matriks 6x6 nilai fungsi objektif (semakin kecil semakin baik, sel (4,4) = 12 adalah minimum global)
+      tabuSim.grid = [
+        [68, 62, 59, 64, 71, 75],
+        [61, 54, 52, 58, 63, 69],
+        [57, 49, 45, 51, 42, 55],
+        [63, 53, 48, 39, 28, 44],
+        [70, 60, 46, 31, 12, 35],
+        [74, 65, 52, 38, 25, 40]
+      ];
+      tabuSim.r = 0;
+      tabuSim.c = 0;
+      tabuSim.path = [{ r: 0, c: 0 }];
+      tabuSim.iter = 0;
+      tabuSim.bestVal = tabuSim.grid[0][0];
+      const tenure = parseInt(document.getElementById('ts-tenure-val').value, 10) || 4;
+      tabuSim.tabuList = [{ r: 0, c: 0, ttl: tenure }];
+
+      document.getElementById('ts-iter-count').textContent = '0';
+      document.getElementById('ts-best-val').textContent = tabuSim.bestVal;
+      document.getElementById('ts-log-status').textContent = 'Status: Klik sel manapun untuk memindahkan agen, atau tekan "Langkah Berikutnya".';
+      renderTabuCanvas();
+    }
+
+    function setupTabuInteractions() {
+      const canvas = document.getElementById('canvas-ts');
+      if (!canvas) return;
+      canvas.addEventListener('click', e => {
+        const rect = canvas.getBoundingClientRect();
+        const c = Math.min(5, Math.max(0, Math.floor(((e.clientX - rect.left) / rect.width) * 6)));
+        const r = Math.min(5, Math.max(0, Math.floor(((e.clientY - rect.top) / rect.height) * 6)));
+        const tenure = Math.max(2, Math.min(8, parseInt(document.getElementById('ts-tenure-val').value, 10) || 4));
+        tabuSim.r = r;
+        tabuSim.c = c;
+        tabuSim.path.push({ r, c });
+        if (tabuSim.path.length > 12) tabuSim.path.shift();
+        tabuSim.tabuList.push({ r, c, ttl: tenure });
+        const val = tabuSim.grid[r][c];
+        if (val < tabuSim.bestVal) tabuSim.bestVal = val;
+        document.getElementById('ts-best-val').textContent = tabuSim.bestVal;
+        document.getElementById('ts-log-status').textContent = `Agen dipindahkan manual ke sel (${r},${c}) bernilai ${val}.`;
+        renderTabuCanvas();
+      });
+    }
+
+    function stepTabuSearch() {
+      const tenure = Math.max(2, Math.min(8, parseInt(document.getElementById('ts-tenure-val').value, 10) || 4));
+      const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+      let candidates = [];
+
+      for (const [dr, dc] of dirs) {
+        const nr = tabuSim.r + dr;
+        const nc = tabuSim.c + dc;
+        if (nr >= 0 && nr < 6 && nc >= 0 && nc < 6) {
+          const val = tabuSim.grid[nr][nc];
+          const isTabu = tabuSim.tabuList.some(t => t.r === nr && t.c === nc);
+          const aspiration = isTabu && val < tabuSim.bestVal;
+          candidates.push({ r: nr, c: nc, val, isTabu, aspiration });
+        }
+      }
+
+      let valid = candidates.filter(c => !c.isTabu || c.aspiration);
+      if (valid.length === 0) valid = candidates;
+      valid.sort((a, b) => a.val - b.val);
+
+      const chosen = valid[0];
+      tabuSim.tabuList = tabuSim.tabuList.map(t => ({ ...t, ttl: t.ttl - 1 })).filter(t => t.ttl > 0);
+      tabuSim.r = chosen.r;
+      tabuSim.c = chosen.c;
+      tabuSim.path.push({ r: chosen.r, c: chosen.c });
+      if (tabuSim.path.length > 12) tabuSim.path.shift();
+      tabuSim.tabuList.push({ r: chosen.r, c: chosen.c, ttl: tenure });
+      tabuSim.iter++;
+
+      let note = `Iterasi ${tabuSim.iter}: Berpindah ke sel (${chosen.r},${chosen.c}) bernilai ${chosen.val}.`;
+      if (chosen.val < tabuSim.bestVal) {
+        tabuSim.bestVal = chosen.val;
+        note += chosen.aspiration
+          ? ' Kriteria Aspirasi terpenuhi (rekor minimum global baru ditemukan).'
+          : ' Rekor solusi terbaik diperbarui.';
+      }
+
+      document.getElementById('ts-iter-count').textContent = tabuSim.iter;
+      document.getElementById('ts-best-val').textContent = tabuSim.bestVal;
+      document.getElementById('ts-log-status').textContent = note;
+      renderTabuCanvas();
+    }
+
+    function toggleAutoTabu() {
+      const btn = document.getElementById('ts-btn-auto');
+      if (tabuSim.autoTimer) {
+        clearInterval(tabuSim.autoTimer);
+        tabuSim.autoTimer = null;
+        btn.textContent = 'Otomatis';
+      } else {
+        btn.textContent = 'Hentikan';
+        tabuSim.autoTimer = setInterval(() => {
+          stepTabuSearch();
+          if (tabuSim.bestVal === 12) {
+            clearInterval(tabuSim.autoTimer);
+            tabuSim.autoTimer = null;
+            btn.textContent = 'Otomatis';
+          }
+        }, 420);
+      }
+    }
+
+    function renderTabuCanvas() {
+      const info = prepareCanvas('canvas-ts');
+      if (!info) return;
+      const { ctx, w, h } = info;
+      ctx.clearRect(0, 0, w, h);
+
+      const cw = w / 6;
+      const ch = h / 6;
+
+      for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 6; c++) {
+          const x = c * cw;
+          const y = r * ch;
+          const val = tabuSim.grid[r][c];
+          const isCurrent = tabuSim.r === r && tabuSim.c === c;
+          const tabuEntry = tabuSim.tabuList.find(t => t.r === r && t.c === c);
+
+          let bg = '#FFFFFF';
+          if (isCurrent) bg = '#0F172A';
+          else if (tabuEntry) bg = '#FEF3C7';
+          else if (val === 12) bg = '#ECFDF5';
+
+          ctx.fillStyle = bg;
+          ctx.fillRect(x + 2, y + 2, cw - 4, ch - 4);
+          ctx.strokeStyle = isCurrent ? '#0F172A' : tabuEntry ? '#D97706' : val === 12 ? '#059669' : '#E2E8F0';
+          ctx.lineWidth = isCurrent || val === 12 ? 1.8 : 1;
+          ctx.strokeRect(x + 2, y + 2, cw - 4, ch - 4);
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = '700 11px "JetBrains Mono", monospace';
+          ctx.fillStyle = isCurrent ? '#FFFFFF' : tabuEntry ? '#B45309' : val === 12 ? '#047857' : '#334155';
+          ctx.fillText(val, x + cw / 2, y + ch / 2 - (tabuEntry && !isCurrent ? 4 : 0));
+
+          if (tabuEntry && !isCurrent) {
+            ctx.font = '600 8px "Plus Jakarta Sans", sans-serif';
+            ctx.fillStyle = '#B45309';
+            ctx.fillText(`Tabu (${tabuEntry.ttl})`, x + cw / 2, y + ch / 2 + 8);
+          }
+        }
+      }
+
+      // Gambar garis lintasan langkah agen
+      if (tabuSim.path.length > 1) {
+        ctx.beginPath();
+        tabuSim.path.forEach((pt, idx) => {
+          const px = pt.c * cw + cw / 2;
+          const py = pt.r * ch + ch / 2;
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.strokeStyle = 'rgba(37, 99, 235, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([3, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    // Diagram Alur Interaktif SA-TS
+    const SATS_FLOW_DATA = [
+      'Tahap 1 (Inisialisasi): Membangkitkan solusi penjadwalan awal secara acak atau heuristik, menetapkan suhu awal T0 pada tingkat tinggi, serta mengosongkan struktur memori Tabu List.',
+      'Tahap 2 (Pembangkitan Tetangga & Filter Tabu): Membentuk sejumlah kandidat solusi tetangga melalui operasi pertukaran atau pemindahan tugas antar VM, kemudian menyaring kandidat yang tercatat di dalam Tabu List.',
+      'Tahap 3 (Kriteria Penerimaan Metropolis): Kandidat terbaik dievaluasi. Apabila menghasilkan Makespan lebih kecil, kandidat langsung diterima; apabila lebih besar, kandidat tetap berpeluang diterima berdasarkan probabilitas Boltzmann exp(-ΔE / T).',
+      'Tahap 4 (Pembaruan Memori & Pendinginan): Atribut perpindahan solusi dicatat ke dalam Tabu List selama durasi Tabu Tenure, kemudian suhu diturunkan secara geometris (T = α · T) hingga mencapai kriteria berhenti.'
+    ];
+    let satsFlowIndex = 0;
+
+    function selectSATSFlow(idx) {
+      satsFlowIndex = idx;
+      for (let i = 0; i < 4; i++) {
+        const rect = document.getElementById('sats-node-' + i);
+        const t1 = document.getElementById('sats-txt1-' + i);
+        const t2 = document.getElementById('sats-txt2-' + i);
+        if (i === idx) {
+          rect.setAttribute('fill', '#0F172A');
+          rect.setAttribute('stroke', '#0F172A');
+          t1.setAttribute('fill', '#FFFFFF');
+          t2.setAttribute('fill', '#CBD5E1');
+        } else {
+          rect.setAttribute('fill', '#FFFFFF');
+          rect.setAttribute('stroke', '#CBD5E1');
+          t1.setAttribute('fill', '#0F172A');
+          t2.setAttribute('fill', '#64748B');
+        }
+      }
+      document.getElementById('sats-flow-desc').textContent = SATS_FLOW_DATA[idx];
+    }
+
+    function advanceSATSFlow() {
+      selectSATSFlow((satsFlowIndex + 1) % 4);
+    }
+
+    /* -----------------------------------------------------------------------
+       4. TAB 3: ANIMASI GENETIC ALGORITHM & GREY WOLF OPTIMIZATION (GWO)
+       ----------------------------------------------------------------------- */
+    const IDEAL_CHROMOSOME = ['VM1', 'VM2', 'VM3', 'VM1', 'VM2', 'VM3'];
+    let gaState = {
+      generation: 1,
+      cutPoint: 3,
+      mutatedIdx: -1,
+      pop: [
+        ['VM1', 'VM2', 'VM1', 'VM1', 'VM3', 'VM3'],
+        ['VM2', 'VM2', 'VM3', 'VM3', 'VM2', 'VM1'],
+        ['VM3', 'VM1', 'VM3', 'VM2', 'VM2', 'VM3'],
+        ['VM1', 'VM3', 'VM2', 'VM3', 'VM1', 'VM2']
+      ]
+    };
+
+    function computeChromosomeFitness(genes) {
+      let matched = 0;
+      genes.forEach((g, i) => { if (g === IDEAL_CHROMOSOME[i]) matched++; });
+      const makespanEst = (12.0 - matched * 1.1).toFixed(2);
+      const fitnessScore = Math.round((matched / IDEAL_CHROMOSOME.length) * 100);
+      return { fitnessScore, makespanEst };
+    }
+
+    function setGACutPoint(val) {
+      gaState.cutPoint = parseInt(val, 10);
+      const lbl = document.getElementById('ga-cut-lbl');
+      if (lbl) lbl.textContent = 'Gen ' + gaState.cutPoint;
+      renderGABoard();
+    }
+
+    function toggleGeneManual(indivIdx, geneIdx) {
+      const order = ['VM1', 'VM2', 'VM3'];
+      const curr = gaState.pop[indivIdx][geneIdx];
+      const next = order[(order.indexOf(curr) + 1) % order.length];
+      gaState.pop[indivIdx][geneIdx] = next;
+      gaState.mutatedIdx = -1;
+      document.getElementById('ga-step-info').textContent =
+        `Mutasi Manual: Gen ke-${geneIdx + 1} pada Individu ${indivIdx + 1} diubah dari ${curr} menjadi ${next}.`;
+      renderGABoard();
+    }
+
+    function renderGABoard() {
+      document.getElementById('ga-gen-num').textContent = gaState.generation;
+      const board = document.getElementById('ga-chromosome-board');
+
+      const badgeStyle = (vm) => {
+        if (vm === 'VM1') return 'bg-royal-600 text-white';
+        if (vm === 'VM2') return 'bg-emerald-600 text-white';
+        return 'bg-amber-600 text-white';
+      };
+
+      board.innerHTML = gaState.pop.map((genes, idx) => {
+        const { fitnessScore, makespanEst } = computeChromosomeFitness(genes);
+        const cells = genes.map((g, gIdx) => {
+          const split = gIdx === gaState.cutPoint ? 'ml-2 pl-2 border-l-2 border-dashed border-royal-600' : '';
+          const mutRing = idx === 2 && gIdx === gaState.mutatedIdx ? 'ring-2 ring-offset-1 ring-amber-600' : '';
+          return `<span class="${split}"><button onclick="toggleGeneManual(${idx}, ${gIdx})" title="Klik untuk ganti VM" class="px-2 py-0.5 rounded font-mono text-[10px] font-bold ${badgeStyle(g)} ${mutRing} inline-block hover:scale-105 active:scale-95 transition">${g}</button></span>`;
+        }).join(' ');
+
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200">
+            <span class="text-xs font-bold text-navy w-20">Individu ${idx + 1}</span>
+            <div class="flex items-center gap-1">${cells}</div>
+            <div class="font-mono text-[11px] text-right">
+              <span class="text-slate-500">MS: ${makespanEst}s</span> |
+              <strong class="text-emerald-700">Fit: ${fitnessScore}%</strong>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function runGASelection() {
+      gaState.pop.sort((a, b) => computeChromosomeFitness(b).fitnessScore - computeChromosomeFitness(a).fitnessScore);
+      gaState.mutatedIdx = -1;
+      document.getElementById('ga-step-info').textContent =
+        'Seleksi Turnamen: Populasi diurutkan berdasarkan nilai kebugaran (Fitness) tertinggi. Individu 1 dan Individu 2 terpilih sebagai induk reproduksi.';
+      renderGABoard();
+    }
+
+    function runGACrossover() {
+      const cut = gaState.cutPoint;
+      gaState.mutatedIdx = -1;
+      const p1 = gaState.pop[0];
+      const p2 = gaState.pop[1];
+      gaState.pop[2] = [...p1.slice(0, cut), ...p2.slice(cut)];
+      gaState.pop[3] = [...p2.slice(0, cut), ...p1.slice(cut)];
+      gaState.generation++;
+      document.getElementById('ga-step-info').textContent =
+        `Crossover Satu Titik (Titik Potong = Gen ${cut}): Segmen gen kiri dan kanan dari dua induk terbaik dipertukarkan untuk membentuk keturunan baru pada generasi ke-${gaState.generation}.`;
+      renderGABoard();
+    }
+
+    function runGAMutation() {
+      const idx = Math.floor(Math.random() * 6);
+      gaState.mutatedIdx = idx;
+      gaState.pop[2][idx] = IDEAL_CHROMOSOME[idx];
+      document.getElementById('ga-step-info').textContent =
+        `Mutasi Acak: Alel pada lokus ke-${idx + 1} dari Individu 3 dimodifikasi menjadi ${IDEAL_CHROMOSOME[idx]} guna menjaga keragaman genetik populasi.`;
+      renderGABoard();
+    }
+
+    function resetGAPopulation() {
+      gaState = {
+        generation: 1,
+        cutPoint: 3,
+        mutatedIdx: -1,
+        pop: [
+          ['VM1', 'VM2', 'VM1', 'VM1', 'VM3', 'VM3'],
+          ['VM2', 'VM2', 'VM3', 'VM3', 'VM2', 'VM1'],
+          ['VM3', 'VM1', 'VM3', 'VM2', 'VM2', 'VM3'],
+          ['VM1', 'VM3', 'VM2', 'VM3', 'VM1', 'VM2']
+        ]
+      };
+      document.getElementById('ga-step-info').textContent = 'Populasi kromosom telah dikembalikan ke kondisi generasi awal.';
+      renderGABoard();
+    }
+
+    // Radar 2D Grey Wolf Optimization (Alpha, Beta, Delta, Omega)
+    let gwoSim = {
+      target: { x: 0.72, y: 0.36 },
+      a: 1.5,
+      wolves: [],
+      running: true,
+      dragging: false,
+      hoveredWolfIdx: -1
+    };
+
+    function toggleGWOPause() {
+      gwoSim.running = !gwoSim.running;
+      const btn = document.getElementById('gwo-btn-pause');
+      if (btn) btn.textContent = gwoSim.running ? 'Jeda' : 'Lanjut';
+    }
+
+    function resetGWOPack() {
+      gwoSim.wolves = Array.from({ length: 12 }, () => ({
+        x: 0.12 + Math.random() * 0.76,
+        y: 0.15 + Math.random() * 0.72
+      }));
+    }
+
+    function updateGWOA(val) {
+      gwoSim.a = parseFloat(val);
+      document.getElementById('gwo-lbl-a').textContent = gwoSim.a.toFixed(2);
+      const badge = document.getElementById('gwo-mode-badge');
+      if (gwoSim.a <= 1.0) {
+        badge.textContent = 'Fase Eksploitasi (|A| < 1)';
+        badge.className = 'px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold';
+      } else {
+        badge.textContent = 'Fase Eksplorasi (|A| ≥ 1)';
+        badge.className = 'px-2 py-0.5 rounded bg-royal-50 text-royal-700 border border-royal-200 text-[10px] font-bold';
+      }
+    }
+
+    function setupGWOInteractions() {
+      const canvas = document.getElementById('canvas-gwo');
+      if (!canvas) return;
+      const moveTarget = (clientX, clientY) => {
+        const rect = canvas.getBoundingClientRect();
+        gwoSim.target.x = Math.max(0.10, Math.min(0.90, (clientX - rect.left) / rect.width));
+        gwoSim.target.y = Math.max(0.14, Math.min(0.86, (clientY - rect.top) / rect.height));
+        if (!gwoSim.running) renderGWOCanvas();
+      };
+      canvas.addEventListener('pointerdown', e => {
+        gwoSim.dragging = true;
+        moveTarget(e.clientX, e.clientY);
+      });
+      window.addEventListener('pointermove', e => {
+        if (gwoSim.dragging) {
+          moveTarget(e.clientX, e.clientY);
+        } else if (e.target === canvas) {
+          const rect = canvas.getBoundingClientRect();
+          const mx = (e.clientX - rect.left) / rect.width;
+          const my = (e.clientY - rect.top) / rect.height;
+          let found = -1;
+          gwoSim.wolves.forEach((w, idx) => {
+            if (Math.hypot(w.x - mx, w.y - my) < 0.055) found = idx;
+          });
+          gwoSim.hoveredWolfIdx = found;
+        }
+      });
+      window.addEventListener('pointerup', () => { gwoSim.dragging = false; });
+      canvas.addEventListener('pointerleave', () => { gwoSim.hoveredWolfIdx = -1; });
+    }
+
+    function drawGeometricWolf(ctx, x, y, radius, color, symbol) {
+      // Bentuk vektor geometris kepala serigala (poligon bersudut)
+      ctx.fillStyle = color;
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1.4;
+
+      ctx.beginPath();
+      ctx.moveTo(x - radius * 0.85, y - radius * 1.25); // Telinga kiri
+      ctx.lineTo(x - radius * 0.25, y - radius * 0.65);
+      ctx.lineTo(x + radius * 0.25, y - radius * 0.65);
+      ctx.lineTo(x + radius * 0.85, y - radius * 1.25); // Telinga kanan
+      ctx.lineTo(x + radius * 0.95, y + radius * 0.25);
+      ctx.lineTo(x, y + radius * 1.05); // Moncong bawah
+      ctx.lineTo(x - radius * 0.95, y + radius * 0.25);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      if (symbol) {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 9px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(symbol, x, y);
+      }
+    }
+
+    function renderGWOCanvas() {
+      if (document.getElementById('tab3').classList.contains('hidden')) return;
+      const info = prepareCanvas('canvas-gwo');
+      if (!info) return;
+      const { ctx, w, h } = info;
+
+      // Urutkan populasi berdasarkan jarak terdekat terhadap solusi optimal
+      gwoSim.wolves.sort((w1, w2) =>
+        Math.hypot(w1.x - gwoSim.target.x, w1.y - gwoSim.target.y) -
+        Math.hypot(w2.x - gwoSim.target.x, w2.y - gwoSim.target.y)
+      );
+
+      const alpha = gwoSim.wolves[0];
+      const beta = gwoSim.wolves[1];
+      const delta = gwoSim.wolves[2];
+
+      if (gwoSim.running) {
+        gwoSim.wolves.forEach((wolf, idx) => {
+          const angle = (idx / gwoSim.wolves.length) * Math.PI * 2 + performance.now() * 0.0007;
+          const spread = idx < 3 ? 0.06 : 0.09 + gwoSim.a * 0.08;
+          const destX = gwoSim.target.x + Math.cos(angle) * spread;
+          const destY = gwoSim.target.y + Math.sin(angle) * spread;
+
+          // Rumus rata-rata vektor posisi pemimpin (X1 + X2 + X3) / 3
+          const leaderCentroidX = (alpha.x + beta.x + delta.x) / 3;
+          const leaderCentroidY = (alpha.y + beta.y + delta.y) / 3;
+
+          wolf.x += ((destX * 0.76 + leaderCentroidX * 0.24) - wolf.x) * 0.05;
+          wolf.y += ((destY * 0.76 + leaderCentroidY * 0.24) - wolf.y) * 0.05;
+        });
+      }
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid koordinat tipis
+      ctx.strokeStyle = '#F1F5F9';
+      ctx.lineWidth = 1;
+      for (let gx = 30; gx < w; gx += 30) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (let gy = 30; gy < h; gy += 30) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+
+      const tx = gwoSim.target.x * w;
+      const ty = gwoSim.target.y * h;
+
+      // Radius pengepungan dinamis + sonar pulse animasi
+      const sonarT = (performance.now() % 1800) / 1800;
+      const baseR = 24 + gwoSim.a * 36;
+      ctx.beginPath();
+      ctx.arc(tx, ty, 12 + sonarT * (baseR + 12), 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(37, 99, 235, ${(1 - sonarT) * 0.45})`;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(tx, ty, baseR, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(37, 99, 235, 0.30)';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Garis vektor dari Alpha, Beta, Delta ke target
+      [alpha, beta, delta].forEach(leader => {
+        ctx.beginPath();
+        ctx.moveTo(leader.x * w, leader.y * h);
+        ctx.lineTo(tx, ty);
+        ctx.strokeStyle = 'rgba(5, 150, 105, 0.35)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      });
+
+      // Titik Target Solusi Optimal (Mangsa)
+      ctx.beginPath();
+      ctx.arc(tx, ty, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#0F172A';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(tx, ty, 12, 0, Math.PI * 2);
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '700 10px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Target Optimal', tx, ty + 22);
+
+      // Gambar 12 Individu Kawanan Serigala
+      gwoSim.wolves.forEach((wolf, idx) => {
+        const wx = wolf.x * w;
+        const wy = wolf.y * h;
+        if (idx === 0) drawGeometricWolf(ctx, wx, wy, 10.5, '#1D4ED8', 'α');
+        else if (idx === 1) drawGeometricWolf(ctx, wx, wy, 9.5, '#047857', 'β');
+        else if (idx === 2) drawGeometricWolf(ctx, wx, wy, 9, '#D97706', 'δ');
+        else drawGeometricWolf(ctx, wx, wy, 6.5, '#64748B', '');
+      });
+
+      // Legenda singkat di pojok kiri atas canvas
+      ctx.textAlign = 'left';
+      ctx.font = '600 9.5px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = '#334155';
+      ctx.fillText('α: Alpha (Terbaik 1)  |  β: Beta (Terbaik 2)  |  δ: Delta (Terbaik 3)  |  ω: Omega (Pengikut)', 10, 14);
+
+      // Tooltip saat hover serigala
+      if (gwoSim.hoveredWolfIdx >= 0 && gwoSim.wolves[gwoSim.hoveredWolfIdx]) {
+        const hw = gwoSim.wolves[gwoSim.hoveredWolfIdx];
+        const dist = Math.hypot(hw.x - gwoSim.target.x, hw.y - gwoSim.target.y).toFixed(2);
+        const role = gwoSim.hoveredWolfIdx === 0 ? 'Alpha (α)' : gwoSim.hoveredWolfIdx === 1 ? 'Beta (β)' : gwoSim.hoveredWolfIdx === 2 ? 'Delta (δ)' : `Omega (ω-${gwoSim.hoveredWolfIdx - 2})`;
+        const label = `${role} • Jarak: ${dist}`;
+        const bx = Math.min(w - 130, Math.max(8, hw.x * w + 12));
+        const by = Math.max(24, hw.y * h - 18);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.fillRect(bx, by, 122, 20);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '600 9px "JetBrains Mono", monospace';
+        ctx.fillText(label, bx + 6, by + 13);
+      }
+    }
+
+    // Diagram Alur Interaktif GA-GWO
+    const GAGWO_FLOW_DATA = [
+      'Tahap 1 (Inisialisasi Populasi): Membangkitkan sejumlah agen pencarian (serigala) secara acak, di mana setiap posisi agen dikodekan sebagai vektor kromosom pemetaan Task ke VM.',
+      'Tahap 2 (Evaluasi Kebugaran & Hierarki): Menghitung nilai Makespan seluruh individu populasi dan menetapkan tiga individu terbaik berturut-turut sebagai pemimpin Alpha (α), Beta (β), dan Delta (δ).',
+      'Tahap 3 (Pembaruan Posisi GWO): Individu Omega (ω) memperbarui posisi pemetaannya berdasarkan rata-rata vektor jarak terhadap Alpha, Beta, dan Delta menggunakan koefisien vektor A dan C.',
+      'Tahap 4 (Operator Genetika GA): Menerapkan pindah silang (crossover) dan mutasi acak pada sebagian populasi guna memperluas eksplorasi ruang solusi dan menghindari konvergensi dini.'
+    ];
+    let gagwoFlowIndex = 0;
+
+    function selectGAGWOFlow(idx) {
+      gagwoFlowIndex = idx;
+      for (let i = 0; i < 4; i++) {
+        const rect = document.getElementById('gagwo-node-' + i);
+        const t1 = document.getElementById('gagwo-txt1-' + i);
+        const t2 = document.getElementById('gagwo-txt2-' + i);
+        if (i === idx) {
+          rect.setAttribute('fill', '#2563EB');
+          rect.setAttribute('stroke', '#1D4ED8');
+          t1.setAttribute('fill', '#FFFFFF');
+          t2.setAttribute('fill', '#DBEAFE');
+        } else {
+          rect.setAttribute('fill', '#FFFFFF');
+          rect.setAttribute('stroke', '#CBD5E1');
+          t1.setAttribute('fill', '#0F172A');
+          t2.setAttribute('fill', '#64748B');
+        }
+      }
+      document.getElementById('gagwo-flow-desc').textContent = GAGWO_FLOW_DATA[idx];
+    }
+
+    function advanceGAGWOFlow() {
+      selectGAGWOFlow((gagwoFlowIndex + 1) % 4);
+    }
+
+    /* -----------------------------------------------------------------------
+       5. TAB 4: LABORATORIUM SIMULASI KOMPARASI & EKSPOR CSV
+       ----------------------------------------------------------------------- */
+    let labReport = {
+      tasks: [],
+      vms: [],
+      sats: null,
+      gagwo: null
+    };
+
+    function createBenchmarkDataset() {
+      const nTasks = parseInt(document.getElementById('cfg-tasks').value, 10);
+      const nVMs = parseInt(document.getElementById('cfg-vms').value, 10);
+      const dist = document.getElementById('cfg-dist').value;
+
+      const mipsTier = [2600, 2200, 1800, 1500, 1200];
+      labReport.vms = Array.from({ length: nVMs }, (_, idx) => ({
+        id: idx + 1,
+        name: `VM-${idx + 1}`,
+        mips: mipsTier[idx % mipsTier.length]
+      }));
+
+      labReport.tasks = Array.from({ length: nTasks }, (_, idx) => {
+        let mi = 2000;
+        if (dist === 'uniform') {
+          mi = Math.floor(1500 + Math.random() * 1000);
+        } else if (dist === 'random') {
+          mi = Math.floor(1000 + Math.random() * 5000);
+        } else {
+          // Skewed: mayoritas tugas ringan, sebagian tugas sangat berat
+          mi = idx % 5 === 0
+            ? Math.floor(7000 + Math.random() * 4500)
+            : Math.floor(1000 + Math.random() * 1800);
+        }
+        return { id: idx + 1, mi };
+      });
+    }
+
+    function evaluateSchedule(mapping) {
+      const vmTimes = new Array(labReport.vms.length).fill(0);
+      const vmTaskCounts = new Array(labReport.vms.length).fill(0);
+
+      for (let i = 0; i < mapping.length; i++) {
+        const vmIdx = mapping[i];
+        vmTimes[vmIdx] += labReport.tasks[i].mi / labReport.vms[vmIdx].mips;
+        vmTaskCounts[vmIdx]++;
+      }
+
+      const makespan = Math.max(...vmTimes);
+      const sumExecution = vmTimes.reduce((a, b) => a + b, 0);
+      const throughput = makespan > 0 ? mapping.length / makespan : 0;
+      const utilization = makespan > 0 ? (sumExecution / (labReport.vms.length * makespan)) * 100 : 0;
+
+      // Estimasi energi (Joule): Daya aktif 140W, Daya idle 50W diskalakan terhadap MIPS
+      let energyJoules = 0;
+      for (let v = 0; v < labReport.vms.length; v++) {
+        const active = vmTimes[v];
+        const idle = Math.max(0, makespan - active);
+        const factor = labReport.vms[v].mips / 1800;
+        energyJoules += (active * 140 * factor) + (idle * 50 * factor);
+      }
+
+      return {
+        mapping: [...mapping],
+        vmTimes,
+        vmTaskCounts,
+        makespan,
+        throughput,
+        utilization,
+        energyJoules
+      };
+    }
+
+    function executeComparisonSimulation(isInitialLoad = false) {
+      createBenchmarkDataset();
+
+      const maxIter = parseInt(document.getElementById('cfg-iters').value, 10);
+      const popSize = parseInt(document.getElementById('cfg-pop').value, 10);
+      const nTasks = labReport.tasks.length;
+      const nVMs = labReport.vms.length;
+
+      // 1. Eksekusi Hybrid SA-TS
+      let currentSA = evaluateSchedule(Array.from({ length: nTasks }, () => Math.floor(Math.random() * nVMs)));
+      let bestSA = currentSA;
+      let temp = 120.0;
+      const coolingRate = 0.96;
+      const tabuTenure = 7;
+      const tabuMemory = [];
+      const historySATS = [bestSA.makespan];
+
+      for (let iter = 0; iter < maxIter; iter++) {
+        let bestNeighbor = null;
+        let selectedMove = '';
+
+        for (let k = 0; k < Math.min(20, popSize); k++) {
+          const neighborMap = [...currentSA.mapping];
+          const tIdx = Math.floor(Math.random() * nTasks);
+          let vIdx = Math.floor(Math.random() * nVMs);
+          if (vIdx === neighborMap[tIdx]) vIdx = (vIdx + 1) % nVMs;
+
+          const moveKey = `${tIdx}->${vIdx}`;
+          neighborMap[tIdx] = vIdx;
+          const evaluated = evaluateSchedule(neighborMap);
+
+          const isTabu = tabuMemory.includes(moveKey);
+          if (!isTabu || evaluated.makespan < bestSA.makespan) {
+            if (!bestNeighbor || evaluated.makespan < bestNeighbor.makespan) {
+              bestNeighbor = evaluated;
+              selectedMove = moveKey;
+            }
+          }
+        }
+
+        if (bestNeighbor) {
+          const delta = bestNeighbor.makespan - currentSA.makespan;
+          if (delta < 0 || Math.random() < Math.exp(-delta / Math.max(0.05, temp * 0.05))) {
+            currentSA = bestNeighbor;
+            tabuMemory.push(selectedMove);
+            if (tabuMemory.length > tabuTenure) tabuMemory.shift();
+            if (currentSA.makespan < bestSA.makespan) bestSA = currentSA;
+          }
+        }
+        temp *= coolingRate;
+        historySATS.push(bestSA.makespan);
+      }
+
+      // 2. Eksekusi Hybrid GA-GWO
+      let wolves = Array.from({ length: popSize }, () =>
+        evaluateSchedule(Array.from({ length: nTasks }, () => Math.floor(Math.random() * nVMs)))
+      );
+      wolves.sort((a, b) => a.makespan - b.makespan);
+      let alpha = wolves[0];
+      let beta = wolves[1] || alpha;
+      let delta = wolves[2] || alpha;
+      const historyGAGWO = [alpha.makespan];
+
+      for (let iter = 0; iter < maxIter; iter++) {
+        const aParam = 2 * (1 - iter / maxIter);
+        const nextGen = [];
+
+        for (let p = 0; p < popSize; p++) {
+          const newMap = new Array(nTasks);
+          for (let t = 0; t < nTasks; t++) {
+            const r = Math.random();
+            if (r < 0.46) newMap[t] = alpha.mapping[t];
+            else if (r < 0.76) newMap[t] = beta.mapping[t];
+            else if (r < 0.92) newMap[t] = delta.mapping[t];
+            else newMap[t] = wolves[p].mapping[t];
+
+            if (Math.random() < aParam * 0.05) {
+              newMap[t] = Math.floor(Math.random() * nVMs);
+            }
+          }
+
+          // Operator Crossover GA
+          if (Math.random() < 0.65) {
+            const cutPoint = Math.floor(Math.random() * nTasks);
+            for (let t = cutPoint; t < nTasks; t++) {
+              newMap[t] = alpha.mapping[t];
+            }
+          }
+
+          // Operator Mutasi GA
+          if (Math.random() < 0.15) {
+            const mutIdx = Math.floor(Math.random() * nTasks);
+            newMap[mutIdx] = Math.floor(Math.random() * nVMs);
+          }
+
+          nextGen.push(evaluateSchedule(newMap));
+        }
+
+        nextGen.push(alpha);
+        nextGen.sort((a, b) => a.makespan - b.makespan);
+        wolves = nextGen.slice(0, popSize);
+        alpha = wolves[0];
+        beta = wolves[1] || alpha;
+        delta = wolves[2] || alpha;
+        historyGAGWO.push(alpha.makespan);
+      }
+
+      labReport.sats = { ...bestSA, history: historySATS };
+      labReport.gagwo = { ...alpha, history: historyGAGWO };
+
+      renderComparisonResults();
+      if (!isInitialLoad) {
+        notifyUser('Simulasi komparasi Hybrid SA-TS dan Hybrid GA-GWO telah selesai dieksekusi.');
+      }
+    }
+
+    let labScrubIndex = 100;
+    let labPlayTimer = null;
+    let labGanttAlgo = 'sats';
+    let labChartProgress = 1;
+
+    function animateLabCharts() {
+      const start = performance.now();
+      const duration = 520;
+      function step(now) {
+        const t = Math.min(1, (now - start) / duration);
+        labChartProgress = 1 - Math.pow(1 - t, 3); // easeOutCubic
+        drawConvergenceGraph();
+        drawVMLoadGraph();
+        if (t < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function onLabScrubChange(val) {
+      labScrubIndex = parseInt(val, 10);
+      updateLabScrubReadout();
+      drawConvergenceGraph();
+    }
+
+    function updateLabScrubReadout() {
+      if (!labReport.sats || !labReport.gagwo) return;
+      const idx = Math.min(labScrubIndex, labReport.sats.history.length - 1);
+      document.getElementById('lab-scrub-iter').textContent = idx;
+      document.getElementById('lab-scrub-sats').textContent = labReport.sats.history[idx].toFixed(2) + 's';
+      document.getElementById('lab-scrub-gagwo').textContent = labReport.gagwo.history[idx].toFixed(2) + 's';
+    }
+
+    function toggleLabScrubPlay() {
+      const btn = document.getElementById('lab-btn-play');
+      const slider = document.getElementById('lab-scrub-slider');
+      if (labPlayTimer) {
+        clearInterval(labPlayTimer);
+        labPlayTimer = null;
+        btn.textContent = 'Putar';
+        return;
+      }
+      if (!labReport.sats) return;
+      const maxIdx = labReport.sats.history.length - 1;
+      if (labScrubIndex >= maxIdx) labScrubIndex = 0;
+      btn.textContent = 'Jeda';
+      labPlayTimer = setInterval(() => {
+        labScrubIndex++;
+        if (labScrubIndex > maxIdx) {
+          labScrubIndex = maxIdx;
+          clearInterval(labPlayTimer);
+          labPlayTimer = null;
+          btn.textContent = 'Putar';
+        }
+        slider.value = labScrubIndex;
+        updateLabScrubReadout();
+        drawConvergenceGraph();
+      }, 45);
+    }
+
+    function setLabGanttAlgo(algo) {
+      labGanttAlgo = algo;
+      const b1 = document.getElementById('gantt-btn-sats');
+      const b2 = document.getElementById('gantt-btn-gagwo');
+      if (algo === 'sats') {
+        b1.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-600 text-white transition';
+        b2.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-600 hover:text-navy transition';
+      } else {
+        b2.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-royal-600 text-white transition';
+        b1.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-600 hover:text-navy transition';
+      }
+      renderLabGantt();
+    }
+
+    function renderLabGantt() {
+      const board = document.getElementById('lab-gantt-board');
+      if (!board || !labReport.sats || !labReport.gagwo) return;
+      const algoRes = labGanttAlgo === 'sats' ? labReport.sats : labReport.gagwo;
+      const maxMs = Math.max(labReport.sats.makespan, labReport.gagwo.makespan, 0.1);
+      const colors = labGanttAlgo === 'sats'
+        ? ['bg-emerald-600', 'bg-emerald-500', 'bg-teal-600']
+        : ['bg-royal-600', 'bg-blue-500', 'bg-indigo-600'];
+
+      board.innerHTML = labReport.vms.map((vm, vIdx) => {
+        const vmTasks = [];
+        algoRes.mapping.forEach((assignedVm, tIdx) => {
+          if (assignedVm === vIdx) vmTasks.push(labReport.tasks[tIdx]);
+        });
+        const blocks = vmTasks.map((t, i) => {
+          const dur = t.mi / vm.mips;
+          const pct = (dur / maxMs) * 100;
+          return `<div style="width:${pct.toFixed(2)}%" class="h-5 ${colors[i % colors.length]} text-white text-[9px] font-mono flex items-center justify-center border-r border-white/30 truncate" title="Task-${t.id}: ${t.mi} MI (${dur.toFixed(2)}s)">${pct > 5 ? 'T' + t.id : ''}</div>`;
+        }).join('');
+        return `
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-mono font-bold text-navy w-14 shrink-0">${vm.name}</span>
+            <div class="flex-1 h-6 bg-slate-100 rounded border border-slate-200 flex items-center p-0.5 overflow-hidden">
+              ${blocks || '<span class="text-[10px] text-slate-400 pl-2">Idle</span>'}
+            </div>
+            <span class="text-[11px] font-mono text-slate-600 w-24 text-right">${algoRes.vmTimes[vIdx].toFixed(2)}s (${vmTasks.length}t)</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderComparisonResults() {
+      const { sats, gagwo } = labReport;
+      if (!sats || !gagwo) return;
+
+      // Sync scrubber slider
+      const slider = document.getElementById('lab-scrub-slider');
+      if (slider) {
+        slider.max = sats.history.length - 1;
+        slider.value = sats.history.length - 1;
+        labScrubIndex = sats.history.length - 1;
+        updateLabScrubReadout();
+      }
+
+      // Kartu Ringkasan Metrik
+      document.getElementById('res-sats-ms').textContent = sats.makespan.toFixed(2) + ' s';
+      document.getElementById('res-gagwo-ms').textContent = gagwo.makespan.toFixed(2) + ' s';
+      document.getElementById('win-ms').textContent = sats.makespan <= gagwo.makespan ? 'SA-TS Unggul' : 'GA-GWO Unggul';
+
+      document.getElementById('res-sats-tp').textContent = sats.throughput.toFixed(2);
+      document.getElementById('res-gagwo-tp').textContent = gagwo.throughput.toFixed(2);
+      document.getElementById('win-tp').textContent = sats.throughput >= gagwo.throughput ? 'SA-TS Unggul' : 'GA-GWO Unggul';
+
+      document.getElementById('res-sats-ut').textContent = sats.utilization.toFixed(1) + '%';
+      document.getElementById('res-gagwo-ut').textContent = gagwo.utilization.toFixed(1) + '%';
+      document.getElementById('win-ut').textContent = sats.utilization >= gagwo.utilization ? 'SA-TS Unggul' : 'GA-GWO Unggul';
+
+      document.getElementById('res-sats-en').textContent = sats.energyJoules.toFixed(1) + ' J';
+      document.getElementById('res-gagwo-en').textContent = gagwo.energyJoules.toFixed(1) + ' J';
+      document.getElementById('win-en').textContent = sats.energyJoules <= gagwo.energyJoules ? 'SA-TS Efisien' : 'GA-GWO Efisien';
+
+      // Tabel Perbandingan
+      const diffMs = Math.abs(((sats.makespan - gagwo.makespan) / Math.max(sats.makespan, gagwo.makespan)) * 100).toFixed(2);
+      const diffTp = Math.abs(((sats.throughput - gagwo.throughput) / Math.max(sats.throughput, gagwo.throughput)) * 100).toFixed(2);
+      const diffUt = Math.abs(sats.utilization - gagwo.utilization).toFixed(2);
+      const diffEn = Math.abs(((sats.energyJoules - gagwo.energyJoules) / Math.max(sats.energyJoules, gagwo.energyJoules)) * 100).toFixed(2);
+
+      document.getElementById('comparison-table-body').innerHTML = `
+        <tr>
+          <td class="py-2.5 px-4 font-sans font-semibold text-navy">Makespan (detik)</td>
+          <td class="py-2.5 px-4 text-emerald-700 font-bold">${sats.makespan.toFixed(4)} s</td>
+          <td class="py-2.5 px-4 text-royal-700 font-bold">${gagwo.makespan.toFixed(4)} s</td>
+          <td class="py-2.5 px-4 text-slate-600">${diffMs}%</td>
+        </tr>
+        <tr>
+          <td class="py-2.5 px-4 font-sans font-semibold text-navy">Throughput (task/detik)</td>
+          <td class="py-2.5 px-4 text-emerald-700 font-bold">${sats.throughput.toFixed(4)}</td>
+          <td class="py-2.5 px-4 text-royal-700 font-bold">${gagwo.throughput.toFixed(4)}</td>
+          <td class="py-2.5 px-4 text-slate-600">${diffTp}%</td>
+        </tr>
+        <tr>
+          <td class="py-2.5 px-4 font-sans font-semibold text-navy">Resource Utilization (%)</td>
+          <td class="py-2.5 px-4 text-emerald-700 font-bold">${sats.utilization.toFixed(2)}%</td>
+          <td class="py-2.5 px-4 text-royal-700 font-bold">${gagwo.utilization.toFixed(2)}%</td>
+          <td class="py-2.5 px-4 text-slate-600">${diffUt} poin %</td>
+        </tr>
+        <tr>
+          <td class="py-2.5 px-4 font-sans font-semibold text-navy">Estimasi Konsumsi Energi (Joule)</td>
+          <td class="py-2.5 px-4 text-emerald-700 font-bold">${sats.energyJoules.toFixed(2)} J</td>
+          <td class="py-2.5 px-4 text-royal-700 font-bold">${gagwo.energyJoules.toFixed(2)} J</td>
+          <td class="py-2.5 px-4 text-slate-600">${diffEn}%</td>
+        </tr>
+      `;
+
+      // Kesimpulan Formal Otomatis
+      const fasterAlgo = sats.makespan <= gagwo.makespan ? 'Hybrid SA-TS' : 'Hybrid GA-GWO';
+      const bestMs = Math.min(sats.makespan, gagwo.makespan).toFixed(2);
+      const bestUtil = Math.max(sats.utilization, gagwo.utilization).toFixed(1);
+      const bestEn = Math.min(sats.energyJoules, gagwo.energyJoules).toFixed(1);
+
+      document.getElementById('formal-conclusion-text').textContent =
+        `Berdasarkan pengujian pada skenario ${labReport.tasks.length} tugas dan ${labReport.vms.length} Virtual Machine selama ${document.getElementById('cfg-iters').value} iterasi, algoritma ${fasterAlgo} menghasilkan kinerja penjadwalan yang lebih optimal dengan nilai Makespan minimum sebesar ${bestMs} detik (selisih relatif ${diffMs}%). Pemerataan beban kerja pada node VM mencapai tingkat utilisasi sumber daya tertinggi sebesar ${bestUtil}% dengan estimasi konsumsi energi minimum sebesar ${bestEn} Joule.`;
+
+      renderLabGantt();
+      animateLabCharts();
+    }
+
+    function drawConvergenceGraph() {
+      const info = prepareCanvas('chart-convergence');
+      if (!info || !labReport.sats || !labReport.gagwo) return;
+      const { ctx, w, h } = info;
+      ctx.clearRect(0, 0, w, h);
+
+      const h1 = labReport.sats.history;
+      const h2 = labReport.gagwo.history;
+      const all = [...h1, ...h2];
+      const minV = Math.min(...all) * 0.96;
+      const maxV = Math.max(...all) * 1.03;
+      const span = Math.max(0.1, maxV - minV);
+
+      const padL = 44, padR = 14, padT = 14, padB = 24;
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+
+      // Grid & Label Sumbu Y
+      ctx.font = '600 9.5px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#64748B';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      for (let i = 0; i <= 3; i++) {
+        const val = minV + (span * i) / 3;
+        const y = padT + ph - (i / 3) * ph;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillText(val.toFixed(1) + 's', padL - 6, y);
+      }
+
+      const plotCurve = (series, color) => {
+        const limit = Math.max(1, Math.floor(series.length * labChartProgress));
+        ctx.beginPath();
+        for (let idx = 0; idx < limit; idx++) {
+          const v = series[idx];
+          const x = padL + (idx / Math.max(1, series.length - 1)) * pw;
+          const y = padT + ph - ((v - minV) / span) * ph;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+      };
+
+      plotCurve(h1, '#059669');
+      plotCurve(h2, '#2563EB');
+
+      // Garis penanda scrubber iterasi aktif
+      const activeIdx = Math.min(labScrubIndex, h1.length - 1);
+      const sx = padL + (activeIdx / Math.max(1, h1.length - 1)) * pw;
+      ctx.beginPath();
+      ctx.moveTo(sx, padT);
+      ctx.lineTo(sx, padT + ph);
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      [{ val: h1[activeIdx], col: '#059669' }, { val: h2[activeIdx], col: '#2563EB' }].forEach(pt => {
+        const sy = padT + ph - ((pt.val - minV) / span) * ph;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = pt.col;
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      });
+
+      // Label Sumbu X
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#64748B';
+      ctx.fillText('Iterasi 0', padL + 18, h - 8);
+      ctx.fillText(`Iterasi ${h1.length - 1}`, w - padR - 24, h - 8);
+    }
+
+    function setupChartInteractions() {
+      const convCanvas = document.getElementById('chart-convergence');
+      const convTip = document.getElementById('conv-tooltip');
+      if (convCanvas && convTip) {
+        convCanvas.addEventListener('mousemove', e => {
+          if (!labReport.sats || !labReport.gagwo) return;
+          const rect = convCanvas.getBoundingClientRect();
+          const padL = 44, padR = 14;
+          const pw = rect.width - padL - padR;
+          const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / pw));
+          const maxIdx = labReport.sats.history.length - 1;
+          const idx = Math.round(ratio * maxIdx);
+          convTip.innerHTML = `Iter ${idx} | SA-TS: ${labReport.sats.history[idx].toFixed(2)}s | GA-GWO: ${labReport.gagwo.history[idx].toFixed(2)}s`;
+          convTip.style.left = Math.min(rect.width - 190, Math.max(8, e.clientX - rect.left + 10)) + 'px';
+          convTip.style.top = Math.max(6, e.clientY - rect.top - 28) + 'px';
+          convTip.classList.remove('hidden');
+        });
+        convCanvas.addEventListener('mouseleave', () => convTip.classList.add('hidden'));
+      }
+
+      const vmCanvas = document.getElementById('chart-vmload');
+      const vmTip = document.getElementById('vmload-tooltip');
+      if (vmCanvas && vmTip) {
+        vmCanvas.addEventListener('mousemove', e => {
+          if (!labReport.sats || !labReport.gagwo) return;
+          const rect = vmCanvas.getBoundingClientRect();
+          const padL = 40, padR = 12;
+          const pw = rect.width - padL - padR;
+          const x = e.clientX - rect.left - padL;
+          const vIdx = Math.floor((x / pw) * labReport.vms.length);
+          if (vIdx >= 0 && vIdx < labReport.vms.length) {
+            const vm = labReport.vms[vIdx];
+            vmTip.innerHTML = `${vm.name} (${vm.mips} MIPS) | SA-TS: ${labReport.sats.vmTimes[vIdx].toFixed(2)}s (${labReport.sats.vmTaskCounts[vIdx]}t) | GA-GWO: ${labReport.gagwo.vmTimes[vIdx].toFixed(2)}s (${labReport.gagwo.vmTaskCounts[vIdx]}t)`;
+            vmTip.style.left = Math.min(rect.width - 260, Math.max(8, e.clientX - rect.left - 80)) + 'px';
+            vmTip.style.top = Math.max(6, e.clientY - rect.top - 28) + 'px';
+            vmTip.classList.remove('hidden');
+          } else {
+            vmTip.classList.add('hidden');
+          }
+        });
+        vmCanvas.addEventListener('mouseleave', () => vmTip.classList.add('hidden'));
+      }
+    }
+
+    function drawVMLoadGraph() {
+      const info = prepareCanvas('chart-vmload');
+      if (!info || !labReport.sats || !labReport.gagwo) return;
+      const { ctx, w, h } = info;
+      ctx.clearRect(0, 0, w, h);
+
+      const nVMs = labReport.vms.length;
+      const maxT = Math.max(...labReport.sats.vmTimes, ...labReport.gagwo.vmTimes, 0.1);
+
+      const padL = 40, padR = 12, padT = 14, padB = 24;
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+      const slotW = pw / nVMs;
+
+      ctx.font = '600 9.5px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#64748B';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      [0, 0.5, 1].forEach(ratio => {
+        const y = padT + ph - ratio * ph;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.stroke();
+        ctx.fillText((maxT * ratio).toFixed(1) + 's', padL - 6, y);
+      });
+
+      for (let v = 0; v < nVMs; v++) {
+        const tSATS = labReport.sats.vmTimes[v];
+        const tGAGWO = labReport.gagwo.vmTimes[v];
+        const groupX = padL + v * slotW + slotW * 0.18;
+        const barW = (slotW * 0.64) / 2;
+
+        // Batang SA-TS
+        const h1 = Math.max(3, (tSATS / maxT) * ph * labChartProgress);
+        ctx.fillStyle = '#059669';
+        ctx.fillRect(groupX, padT + ph - h1, barW - 1, h1);
+
+        // Batang GA-GWO
+        const h2 = Math.max(3, (tGAGWO / maxT) * ph * labChartProgress);
+        ctx.fillStyle = '#2563EB';
+        ctx.fillRect(groupX + barW + 1, padT + ph - h2, barW - 1, h2);
+
+        ctx.fillStyle = '#334155';
+        ctx.font = '600 9.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(labReport.vms[v].name, padL + v * slotW + slotW / 2, h - 8);
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+       6. EKSPOR LAPORAN HASIL SIMULASI KE FILE CSV
+       ----------------------------------------------------------------------- */
+    function exportSimulationCSV() {
+      if (!labReport.sats || !labReport.gagwo) return;
+
+      const { tasks, vms, sats, gagwo } = labReport;
+      const rows = [];
+
+      rows.push(['LAPORAN HASIL SIMULASI PENJADWALAN KOMPUTASI AWAN']);
+      rows.push(['Parameter Konfigurasi', 'Nilai']);
+      rows.push(['Jumlah Task', tasks.length]);
+      rows.push(['Jumlah Virtual Machine', vms.length]);
+      rows.push(['Distribusi Beban Kerja', document.getElementById('cfg-dist').value]);
+      rows.push(['Jumlah Iterasi', document.getElementById('cfg-iters').value]);
+      rows.push(['Ukuran Populasi / Kandidat', document.getElementById('cfg-pop').value]);
+      rows.push([]);
+
+      rows.push(['RINGKASAN METRIK KINERJA', 'Hybrid SA-TS', 'Hybrid GA-GWO']);
+      rows.push(['Makespan (detik)', sats.makespan.toFixed(4), gagwo.makespan.toFixed(4)]);
+      rows.push(['Throughput (task/detik)', sats.throughput.toFixed(4), gagwo.throughput.toFixed(4)]);
+      rows.push(['Resource Utilization (%)', sats.utilization.toFixed(2), gagwo.utilization.toFixed(2)]);
+      rows.push(['Estimasi Konsumsi Energi (Joule)', sats.energyJoules.toFixed(2), gagwo.energyJoules.toFixed(2)]);
+      rows.push([]);
+
+      rows.push(['DISTRIBUSI BEBAN KERJA PER VM', 'Kapasitas (MIPS)', 'Waktu SA-TS (s)', 'Jumlah Task SA-TS', 'Waktu GA-GWO (s)', 'Jumlah Task GA-GWO']);
+      vms.forEach((vm, idx) => {
+        rows.push([
+          vm.name,
+          vm.mips,
+          sats.vmTimes[idx].toFixed(4),
+          sats.vmTaskCounts[idx],
+          gagwo.vmTimes[idx].toFixed(4),
+          gagwo.vmTaskCounts[idx]
+        ]);
+      });
+      rows.push([]);
+
+      rows.push(['RINCIAN PEMETAAN SETIAP TASK KE VM', 'Panjang Instruksi (MI)', 'Alokasi Hybrid SA-TS', 'Alokasi Hybrid GA-GWO']);
+      tasks.forEach((task, idx) => {
+        rows.push([
+          `Task-${task.id}`,
+          task.mi,
+          vms[sats.mapping[idx]].name,
+          vms[gagwo.mapping[idx]].name
+        ]);
+      });
+
+      const csvContent = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'laporan_simulasi_hybrid.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      notifyUser('Berkas laporan_simulasi_hybrid.csv berhasil diunduh.');
+    }
+
+    /* -----------------------------------------------------------------------
+       7. INISIALISASI HALAMAN
+       ----------------------------------------------------------------------- */
+    window.addEventListener('resize', () => {
+      renderSACanvas();
+      renderTabuCanvas();
+      renderGWOCanvas();
+      drawConvergenceGraph();
+      drawVMLoadGraph();
+    });
+
+    window.onload = function () {
+      // Tab 1
+      renderT1Cluster();
+
+      // Tab 2
+      startSASimulation();
+      setupSAInteractions();
+      initTabuGrid();
+      setupTabuInteractions();
+      selectSATSFlow(0);
+
+      // Tab 3
+      renderGABoard();
+      resetGWOPack();
+      setupGWOInteractions();
+      selectGAGWOFlow(0);
+
+      // Tab 4
+      executeComparisonSimulation(true);
+      setupChartInteractions();
+
+      // Loop animasi 60fps untuk SA dan GWO
+      function animLoop(now) {
+        if (!document.getElementById('tab2').classList.contains('hidden')) renderSACanvas(now);
+        if (!document.getElementById('tab3').classList.contains('hidden')) renderGWOCanvas(now);
+        requestAnimationFrame(animLoop);
+      }
+      requestAnimationFrame(animLoop);
+    };
+  </script>
+</body>
+
+</html>
