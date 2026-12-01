@@ -36,12 +36,12 @@
       <div class="hero">
         <p class="chip">PENJADWALAN TASK CLOUD · __CLOUDSIM__</p>
         <h1>Hybrid SA-TS vs Hybrid GA-GWO vs FCFS</h1>
-        <p class="lead">Perbandingan tiga strategi pemetaan task yang dijalankan pada infrastruktur dan workload yang sama. Kedua hybrid memakai optimasi pemetaan; FCFS menjadi baseline arrival-order pada broker CloudSim Plus.</p>
+        <p class="lead">Perbandingan tiga strategi pemetaan task menggunakan sampel 1.000 task selesai dari Google Borg ClusterData 2011-2. Semua metode mendapat workload dan infrastruktur yang sama.</p>
         <a class="button" href="comparison-1000.csv">Unduh hasil CSV</a>
         <a class="button secondary" href="dataset-1000.csv">Unduh dataset 1.000 task</a>
       </div>
       <div class="cards" id="summary"></div>
-      <div class="callout"><strong>Catatan validitas:</strong> panjang task dibangkitkan secara deterministik dengan seed __SEED__ (workload sintetis 1.000 task, campuran task ringan dan berat), bukan klaim sebagai salinan Google Cluster Trace. Setiap metode memakai dataset dan kapasitas VM yang identik. Makespan dan penyelesaian cloudlet diukur oleh CloudSim Plus.</div>
+      <div class="callout"><strong>Sumber workload:</strong> Google Borg ClusterData 2011-2, shard <code>__TRACE_SHARD__</code> (sampel dari trace resmi, bukan seluruh dataset). Task dipilih deterministik (seed __SEED__) dari task dengan event selesai serta request CPU dan runtime valid. Trace mencatat durasi dan request CPU, bukan panjang instruksi CloudSim MI; karena itu panjang MI diturunkan sebagai <code>runtime aktif (s) × CPU request (core) × 1.000 MIPS</code>. Nilai tersebut adalah konversi untuk simulasi, bukan field MI asli. <a href="https://github.com/google/cluster-data/blob/master/ClusterData2011_2.md">Dokumentasi sumber</a> · <a href="https://creativecommons.org/licenses/by/4.0/">Lisensi CC BY 4.0</a>. Makespan dan penyelesaian cloudlet diukur oleh CloudSim Plus.</div>
       <h3>Ringkasan metodologi</h3>
       <div class="cards">
         <article class="card green"><strong>Hybrid SA-TS</strong>Simulated Annealing menerima langkah yang memburuk secara probabilistik pada suhu yang menurun. Tabu List dengan tenure 11 mencegah perpindahan berulang; aspiration mengizinkan langkah tabu yang memecahkan solusi terbaik.</article>
@@ -95,7 +95,7 @@
       <div class="code" id="runlog"></div>
       <h3>Artefak hasil</h3>
       <div class="cards">
-        <div class="card green"><strong>results/dataset-1000.csv</strong>Task ID dan panjang instruksi (MI) untuk workload yang digunakan seluruh metode.</div>
+        <div class="card green"><strong>results/dataset-1000.csv</strong>Task ID, job/task ID sumber, CPU request, runtime teramati, dan panjang instruksi konversi untuk workload yang sama.</div>
         <div class="card blue"><strong>results/comparison-1000.csv</strong>Ringkasan makespan, throughput, utilisasi, estimasi energi, dan waktu optimasi.</div>
         <div class="card purple"><strong>results/task-mapping-1000.csv</strong>Pemetaan masing-masing dari 1.000 task ke VM untuk setiap metode.</div>
       </div>
@@ -111,7 +111,7 @@
       <div class="table-wrap"><table id="counts-table"><thead><tr><th>VM</th><th>SA-TS</th><th>GA-GWO</th><th>FCFS</th></tr></thead><tbody></tbody></table></div>
       <div class="callout" id="winner"></div>
       <h3>Contoh pemetaan (25 task pertama)</h3>
-      <div class="table-wrap"><table id="mapping-table"><thead><tr><th>Task ID</th><th>Length (MI)</th><th>SA-TS VM</th><th>GA-GWO VM</th><th>FCFS VM</th></tr></thead><tbody></tbody></table></div>
+      <div class="table-wrap"><table id="mapping-table"><thead><tr><th>Task ID</th><th>Job ID</th><th>Task Index</th><th>CPU Request</th><th>Runtime (s)</th><th>Length (MI)</th><th>SA-TS VM</th><th>GA-GWO VM</th><th>FCFS VM</th></tr></thead><tbody></tbody></table></div>
       <a class="button" href="task-mapping-1000.csv">Unduh semua pemetaan task</a>
     </section>
 
@@ -137,15 +137,15 @@
     addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
     const methods=DATA.results;
     const bestMakespan=methods.reduce((a,b)=>a.makespan<b.makespan?a:b);
-    const summary=[['Dataset',`${DATA.taskCount} task`],['Metode','3 algoritma'],['VM','8 heterogen'],['Simulasi selesai',`${methods.every(r=>r.completed===DATA.taskCount)?'100%':'Gagal'} sukses`]];
+    const summary=[['Dataset','Google ClusterData 2011-2'],['Sampel',`${DATA.taskCount} task`],['Metode','3 algoritma'],['Simulasi selesai',`${methods.every(r=>r.completed===DATA.taskCount)?'100%':'Gagal'} sukses`]];
     document.querySelector('#summary').innerHTML=summary.map((x,i)=>`<article class="card ${['green','blue','purple'][i%3]}"><strong>${x[0]}</strong><div class="value">${x[1]}</div></article>`).join('');
     document.querySelector('#results-table tbody').innerHTML=methods.map(r=>`<tr><td><strong>${r.name}</strong></td><td class="num">${fmt(r.makespan,3)}</td><td class="num">${fmt(r.throughput,3)}</td><td class="num">${fmt(r.utilization)}%</td><td class="num">${fmt(r.energy,1)}</td><td class="num">${r.completed} / ${DATA.taskCount}</td><td class="num">${fmt(r.optimizerMs,1)}</td></tr>`).join('');
     document.querySelector('#counts-table tbody').innerHTML=methods[0].counts.map((_,vm)=>`<tr><td>VM ${vm}</td>${methods.map(r=>`<td class="num">${r.counts[vm]}</td>`).join('')}</tr>`).join('');
-    document.querySelector('#winner').innerHTML=`Makespan terendah pada run ini: <strong>${bestMakespan.name}</strong> (${fmt(bestMakespan.makespan,3)} s). Hasil ini adalah satu run deterministik (seed workload __SEED__); bukan klaim signifikansi statistik atau generalisasi untuk semua workload.`;
-    document.querySelector('#mapping-table tbody').innerHTML=Array.from({length:25},(_,i)=>`<tr><td>${i}</td><td class="num">${DATA.taskLengths[i]}</td>${methods.map(r=>`<td>VM ${r.mapping[i]}</td>`).join('')}</tr>`).join('');
+    document.querySelector('#winner').innerHTML=`Makespan terendah pada run ini: <strong>${bestMakespan.name}</strong> (${fmt(bestMakespan.makespan,3)} s). Sampel task trace dipilih deterministik (seed ${DATA.sampleSeed}); hasil ini bukan klaim signifikansi statistik atau generalisasi untuk semua workload.`;
+    document.querySelector('#mapping-table tbody').innerHTML=Array.from({length:25},(_,i)=>{const t=DATA.tasks[i];return `<tr><td>${i}</td><td>${t.jobId}</td><td>${t.traceTaskIndex}</td><td>${fmt(t.cpuRequestCores,5)}</td><td>${fmt(t.observedRuntimeSeconds,3)}</td><td class="num">${DATA.taskLengths[i]}</td>${methods.map(r=>`<td>VM ${r.mapping[i]}</td>`).join('')}</tr>`}).join('');
     function drawChart(id,key){const values=methods.map(m=>m[key]);const max=Math.max(...values)||1;document.querySelector(`#chart-${id}`).innerHTML=methods.map(r=>{const width=Math.max(2,100*r[key]/max);return `<div class="bar-row"><div class="bar-label">${r.name}</div><div class="bar-track"><div class="bar ${colors[r.key]}" style="width:${width}%"></div></div><div class="bar-value">${id==='utilization'?fmt(r[key],1)+'%':fmt(r[key],id==='throughput'?3:1)}</div></div>`}).join('')}
     drawChart('makespan','makespan');drawChart('throughput','throughput');drawChart('utilization','utilization');drawChart('energy','energy');
-    document.querySelector('#runlog').innerHTML=`[INFO] __CLOUDSIM__ initialized<br>[INFO] Workload: ${DATA.taskCount} deterministic synthetic tasks, seed __SEED__<br>[INFO] Infrastructure: ${4} hosts × 8 PE; 8 heterogeneous VMs<br>[INFO] Hybrid SA-TS: __ITERATIONS__ iterations, Tabu tenure 11<br>[INFO] Hybrid GA-GWO: __ITERATIONS__ iterations, population __POPULATION__<br>[INFO] All algorithms use the same task lengths and VM catalog<br>${methods.map(r=>`[SUCCESS] ${r.name}: ${r.completed}/${DATA.taskCount} cloudlets, makespan ${fmt(r.makespan,3)} s`).join('<br>')}<br>[INFO] CSV and HTML report generated under results/`;
+    document.querySelector('#runlog').innerHTML=`[INFO] __CLOUDSIM__ initialized<br>[INFO] Dataset: ${DATA.traceVersion}, shard ${DATA.traceShard}<br>[INFO] Workload: ${DATA.taskCount} completed trace tasks, deterministic sample seed ${DATA.sampleSeed}<br>[INFO] Length conversion: active runtime × requested CPU cores × 1,000 MIPS<br>[INFO] Infrastructure: ${4} hosts × 8 PE; 8 heterogeneous VMs<br>[INFO] Hybrid SA-TS: __ITERATIONS__ iterations, Tabu tenure 11<br>[INFO] Hybrid GA-GWO: __ITERATIONS__ iterations, population __POPULATION__<br>[INFO] Same trace-derived task lengths and VM catalog for all algorithms<br>${methods.map(r=>`[SUCCESS] ${r.name}: ${r.completed}/${DATA.taskCount} cloudlets, makespan ${fmt(r.makespan,3)} s`).join('<br>')}<br>[INFO] CSV and HTML report generated under results/`;
     showPage();
   </script>
 </body>

@@ -18,21 +18,36 @@ import org.cloudsimplus.vms.Vm;
 import org.cloudsimplus.vms.VmSimple;
 import org.cloudsimplus.allocationpolicies.VmAllocationPolicyRoundRobin;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.SplittableRandom;
+import java.util.zip.GZIPInputStream;
 
 public final class Simulator {
     private static final int TASK_COUNT = 1_000;
     private static final int HOST_COUNT = 4;
     private static final int PE_PER_HOST = 8;
-    private static final long DATASET_SEED = 20_261_201L;
+    private static final long SAMPLE_SEED = 20_261_201L;
+    private static final long REFERENCE_MIPS = 1_000;
+    private static final String TRACE_VERSION = "clusterdata-2011-2";
+    private static final String TRACE_SHARD = "task_events/part-00000-of-00500.csv.gz";
+    private static final String TRACE_URL =
+        "https://storage.googleapis.com/clusterdata-2011-2/" + TRACE_SHARD;
     private static final int ITERATIONS = 350;
     private static final int POPULATION_SIZE = 24;
     private static final double IDLE_WATTS_PER_PE = 50;
@@ -47,8 +62,9 @@ public final class Simulator {
 
     private Simulator() {}
 
-    public static void main(String[] args) throws IOException {
-        List<Task> tasks = createDataset();
+    public static void main(String[] args) throws IOException, InterruptedException {
+        Path traceFile = Path.of("data", "raw", "clusterdata-2011-2-task-events-part-00000.csv.gz");
+        List<Task> tasks = loadGoogleTraceTasks(ensureTraceShard(traceFile), SAMPLE_SEED);
         long start = System.nanoTime();
         int[] greedy = greedyMapping(tasks);
         Schedule saTs = simulatedAnnealingTabuSearch(tasks, greedy);
@@ -86,14 +102,83 @@ public final class Simulator {
         System.out.println("CSV: results/dataset-1000.csv, results/comparison-1000.csv, results/task-mapping-1000.csv");
     }
 
-    private static List<Task> createDataset() {
-        SplittableRandom random = new SplittableRandom(DATASET_SEED);
+    private static Path ensureTraceShard(Path traceFile) throws IOException, InterruptedException {
+        if (Files.exists(traceFile) && Files.size(traceFile) > 0) return traceFile;
+
+        Files.createDirectories(traceFile.getParent());
+        Path temporaryFile = traceFile.resolveSibling(traceFile.getFileName() + ".download");
+        HttpRequest request = HttpRequest.newBuilder(URI.create(TRACE_URL))
+            .timeout(Duration.ofMinutes(3))
+            .GET()
+            .build();
+        HttpResponse<Path> response = HttpClient.newHttpClient().send(
+            request, HttpResponse.BodyHandlers.ofFile(temporaryFile));
+        if (response.statusCode() != 200) {
+            Files.deleteIfExists(temporaryFile);
+            throw new IOException("Unduhan Google Cluster Trace gagal, HTTP "
+                + response.statusCode() + ": " + TRACE_URL);
+        }
+        if (Files.size(temporaryFile) == 0) {
+            Files.deleteIfExists(temporaryFile);
+            throw new IOException("Unduhan Google Cluster Trace kosong: " + TRACE_URL);
+        }
+        return Files.move(temporaryFile, traceFile, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    private static List<Task> loadGoogleTraceTasks(Path traceFile, long seed) throws IOException {
+        Map<TaskKey, TraceTask> traceTasks = new HashMap<>();
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+            new GZIPInputStream(Files.newInputStream(traceFile)), StandardCharsets.UTF_8))) {
+            String line;
+            long lineNumber = 0;
+            while ((line = reader.readLine()) != null) {
+                lineNumber++;
+                String[] fields = line.split(",", -1);
+                if (fields.length != 13) {
+                    throw new IOException("Format Google Cluster Trace tidak sesuai pada baris " + lineNumber
+                        + " (diharapkan 13 kolom, ditemukan " + fields.length + ").");
+                }
+
+                try {
+                    long timestampMicros = Long.parseLong(fields[0]);
+                    int eventType = Integer.parseInt(fields[5]);
+                    TaskKey key = new TaskKey(fields[2], Integer.parseInt(fields[3]));
+                    TraceTask task = traceTasks.computeIfAbsent(key,
+                        ignored -> new TraceTask(key.jobId, key.taskIndex));
+                    task.accept(timestampMicros, eventType, fields[9]);
+                } catch (NumberFormatException exception) {
+                    throw new IOException("Nilai numerik Google Cluster Trace tidak valid pada baris "
+                        + lineNumber + ".", exception);
+                }
+            }
+        }
+
+        List<TraceTask> completedTasks = traceTasks.values().stream()
+            .filter(TraceTask::hasValidCompletedRun)
+            .sorted(Comparator.comparing(TraceTask::jobId).thenComparingInt(TraceTask::taskIndex))
+            .toList();
+        if (completedTasks.size() < TASK_COUNT) {
+            throw new IOException("Shard Google Cluster Trace hanya memiliki " + completedTasks.size()
+                + " task selesai dengan CPU request dan runtime valid; diperlukan " + TASK_COUNT + ".");
+        }
+
+        List<TraceTask> sample = new ArrayList<>(completedTasks);
+        SplittableRandom random = new SplittableRandom(seed);
+        for (int i = sample.size() - 1; i > 0; i--) {
+            int swapIndex = random.nextInt(i + 1);
+            TraceTask current = sample.get(i);
+            sample.set(i, sample.get(swapIndex));
+            sample.set(swapIndex, current);
+        }
+
         List<Task> tasks = new ArrayList<>(TASK_COUNT);
-        for (int id = 0; id < TASK_COUNT; id++) {
-            long lengthMi = id % 5 == 0
-                ? random.nextLong(8_000, 20_001)
-                : random.nextLong(1_000, 5_001);
-            tasks.add(new Task(id, lengthMi));
+        for (int i = 0; i < TASK_COUNT; i++) {
+            TraceTask traceTask = sample.get(i);
+            double runtimeSeconds = traceTask.activeRuntimeMicros / 1_000_000.0;
+            long lengthMi = Math.max(1,
+                Math.round(runtimeSeconds * traceTask.cpuRequestCores * REFERENCE_MIPS));
+            tasks.add(new Task(i, traceTask.jobId, traceTask.taskIndex,
+                traceTask.cpuRequestCores, runtimeSeconds, lengthMi));
         }
         return List.copyOf(tasks);
     }
@@ -121,7 +206,7 @@ public final class Simulator {
     }
 
     private static Schedule simulatedAnnealingTabuSearch(List<Task> tasks, int[] initial) {
-        SplittableRandom random = new SplittableRandom(DATASET_SEED + 1);
+        SplittableRandom random = new SplittableRandom(SAMPLE_SEED + 1);
         Schedule current = evaluate(tasks, initial);
         Schedule best = current;
         List<String> tabu = new ArrayList<>();
@@ -153,7 +238,7 @@ public final class Simulator {
     }
 
     private static Schedule geneticGreyWolfOptimization(List<Task> tasks, int[] initial) {
-        SplittableRandom random = new SplittableRandom(DATASET_SEED + 2);
+        SplittableRandom random = new SplittableRandom(SAMPLE_SEED + 2);
         List<Schedule> wolves = new ArrayList<>(POPULATION_SIZE);
         wolves.add(evaluate(tasks, initial));
         for (int wolf = 1; wolf < POPULATION_SIZE; wolf++) {
@@ -301,8 +386,11 @@ public final class Simulator {
     }
 
     private static void writeDataset(List<Task> tasks, Path path) throws IOException {
-        StringBuilder csv = new StringBuilder("task_id,length_mi\n");
-        tasks.forEach(task -> csv.append(task.id).append(',').append(task.lengthMi).append('\n'));
+        StringBuilder csv = new StringBuilder(
+            "task_id,trace_job_id,trace_task_index,cpu_request_cores,observed_runtime_seconds,length_mi\n");
+        tasks.forEach(task -> csv.append(task.id).append(',').append(task.jobId).append(',')
+            .append(task.traceTaskIndex).append(',').append(task.cpuRequestCores).append(',')
+            .append(task.observedRuntimeSeconds).append(',').append(task.lengthMi).append('\n'));
         Files.writeString(path, csv, StandardCharsets.UTF_8);
     }
 
@@ -319,9 +407,12 @@ public final class Simulator {
     }
 
     private static void writeMapping(List<Task> tasks, List<Result> results, Path path) throws IOException {
-        StringBuilder csv = new StringBuilder("task_id,length_mi,sa_ts_vm,ga_gwo_vm,fcfs_vm\n");
+        StringBuilder csv = new StringBuilder(
+            "task_id,trace_job_id,trace_task_index,cpu_request_cores,observed_runtime_seconds,length_mi,sa_ts_vm,ga_gwo_vm,fcfs_vm\n");
         for (Task task : tasks) {
-            csv.append(task.id).append(',').append(task.lengthMi);
+            csv.append(task.id).append(',').append(task.jobId).append(',')
+                .append(task.traceTaskIndex).append(',').append(task.cpuRequestCores).append(',')
+                .append(task.observedRuntimeSeconds).append(',').append(task.lengthMi);
             for (Result result : results) csv.append(',').append(result.mapping[task.id]);
             csv.append('\n');
         }
@@ -337,7 +428,9 @@ public final class Simulator {
         String report = template
             .replace("__DATA__", toJson(tasks, results))
             .replace("__CLOUDSIM__", "CloudSim Plus 8.0.0")
-            .replace("__SEED__", Long.toString(DATASET_SEED))
+            .replace("__SEED__", Long.toString(SAMPLE_SEED))
+            .replace("__TRACE_VERSION__", TRACE_VERSION)
+            .replace("__TRACE_SHARD__", TRACE_SHARD)
             .replace("__ITERATIONS__", Integer.toString(ITERATIONS))
             .replace("__POPULATION__", Integer.toString(POPULATION_SIZE));
         Files.writeString(output, report, StandardCharsets.UTF_8);
@@ -345,10 +438,23 @@ public final class Simulator {
 
     private static String toJson(List<Task> tasks, List<Result> results) {
         StringBuilder json = new StringBuilder("{\"taskCount\":").append(tasks.size())
+            .append(",\"sampleSeed\":").append(SAMPLE_SEED)
+            .append(",\"traceVersion\":\"").append(TRACE_VERSION).append('"')
+            .append(",\"traceShard\":\"").append(TRACE_SHARD).append('"')
             .append(",\"taskLengths\":[");
         for (int i = 0; i < tasks.size(); i++) {
             if (i > 0) json.append(',');
             json.append(tasks.get(i).lengthMi);
+        }
+        json.append("],\"tasks\":[");
+        for (int i = 0; i < tasks.size(); i++) {
+            Task task = tasks.get(i);
+            if (i > 0) json.append(',');
+            json.append("{\"jobId\":\"").append(task.jobId)
+                .append("\",\"traceTaskIndex\":").append(task.traceTaskIndex)
+                .append(",\"cpuRequestCores\":").append(task.cpuRequestCores)
+                .append(",\"observedRuntimeSeconds\":").append(task.observedRuntimeSeconds)
+                .append('}');
         }
         json.append("],\"results\":[");
         for (int r = 0; r < results.size(); r++) {
@@ -381,10 +487,55 @@ public final class Simulator {
         return (System.nanoTime() - startNanos) / 1_000_000.0;
     }
 
-    private record Task(int id, long lengthMi) {}
+    private record Task(int id, String jobId, int traceTaskIndex, double cpuRequestCores,
+                        double observedRuntimeSeconds, long lengthMi) {}
+    private record TaskKey(String jobId, int taskIndex) {}
     private record VmSpec(int id, double mipsPerPe, int pes) {}
     private record Schedule(int[] mapping, double makespan) {}
     private record Result(String name, String key, double makespan, double throughput,
                          double utilization, double energyJoules, int tasksCompleted,
                          double optimizerMs, int[] vmTaskCounts, int[] mapping) {}
+
+    private static final class TraceTask {
+        private final String jobId;
+        private final int taskIndex;
+        private double cpuRequestCores;
+        private long scheduledAtMicros = -1;
+        private long activeRuntimeMicros;
+        private boolean finished;
+
+        private TraceTask(String jobId, int taskIndex) {
+            this.jobId = jobId;
+            this.taskIndex = taskIndex;
+        }
+
+        private void accept(long timestampMicros, int eventType, String cpuRequest) {
+            if (eventType == 0 && !cpuRequest.isBlank()) {
+                double requestedCores = Double.parseDouble(cpuRequest);
+                if (Double.isFinite(requestedCores) && requestedCores > 0) {
+                    this.cpuRequestCores = requestedCores;
+                }
+            } else if (eventType == 1) {
+                if (scheduledAtMicros < 0) scheduledAtMicros = timestampMicros;
+            } else if (eventType >= 2 && eventType <= 6) {
+                if (scheduledAtMicros >= 0 && timestampMicros > scheduledAtMicros) {
+                    activeRuntimeMicros += timestampMicros - scheduledAtMicros;
+                }
+                scheduledAtMicros = -1;
+                if (eventType == 4) finished = true;
+            }
+        }
+
+        private boolean hasValidCompletedRun() {
+            return finished && cpuRequestCores > 0 && activeRuntimeMicros > 0;
+        }
+
+        private String jobId() {
+            return jobId;
+        }
+
+        private int taskIndex() {
+            return taskIndex;
+        }
+    }
 }
