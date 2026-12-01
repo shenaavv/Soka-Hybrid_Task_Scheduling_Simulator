@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Perbandingan Penjadwalan Hybrid · CloudSim Plus</title>
+  <style>
+    :root{color-scheme:light;--bg:#eef3f2;--panel:#fff;--fg:#10201f;--muted:#5a6e6c;--line:#d3dfdd;--green:#0b8f7f;--blue:#5265d8;--purple:#8055c7;--code:#e3ecea}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+    header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:18px;padding:12px clamp(14px,4vw,48px);background:var(--panel);border-bottom:1px solid var(--line)}
+    .brand{font-weight:800;white-space:nowrap}.brand span{background:linear-gradient(110deg,var(--green),var(--blue));color:#fff;padding:3px 8px;border-radius:6px;font-size:12px}
+    nav{display:flex;gap:5px;overflow:auto;flex:1}nav a{color:var(--muted);text-decoration:none;padding:7px 12px;border-radius:99px;white-space:nowrap;font-size:14px;font-weight:650}nav a.active{background:linear-gradient(90deg,var(--green),var(--blue));color:#fff}
+    main{max-width:1180px;margin:auto;padding:30px clamp(14px,4vw,42px) 70px}.page{display:none}.page.active{display:block;animation:fade .25s}@keyframes fade{from{opacity:.5;transform:translateY(4px)}}
+    h1,h2{line-height:1.15;letter-spacing:-.03em}h1{font-size:clamp(30px,5vw,52px);margin:0 0 12px;background:linear-gradient(100deg,var(--fg),var(--green),var(--blue));color:transparent;background-clip:text}
+    h2{font-size:clamp(26px,4vw,40px);margin:0 0 10px}h3{margin:26px 0 10px}.lead{color:var(--muted);max-width:820px}.hero,.card,.table-wrap,.chart-card{background:var(--panel);border:1px solid var(--line);border-radius:18px}
+    .hero{padding:clamp(20px,4vw,40px);background:linear-gradient(130deg,#d9f3ed,#fff 52%,#e8eaff);margin-bottom:20px}.hero p{max-width:850px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px;margin:18px 0}.card{padding:18px}.card strong{display:block;margin-bottom:6px}.card .value{font:750 22px ui-monospace,monospace}.green{border-left:5px solid var(--green)}.blue{border-left:5px solid var(--blue)}.purple{border-left:5px solid var(--purple)}
+    .muted{color:var(--muted)}.chip{display:inline-block;background:var(--code);border:1px solid var(--line);border-radius:99px;padding:5px 10px;margin:3px;font-size:13px}
+    .table-wrap{overflow:auto;margin:16px 0}table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line)}th{background:var(--code);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}td.num{text-align:right;font-family:ui-monospace,monospace}tr:last-child td{border-bottom:0}
+    .callout{padding:14px 18px;background:#e4f5ef;border-left:4px solid var(--green);border-radius:0 12px 12px 0}.code{font:13px/1.65 ui-monospace,monospace;background:#0d171a;color:#c5e7df;padding:16px;border-radius:14px;overflow:auto}
+    .chart-card{padding:18px;margin:16px 0}.chart{display:grid;gap:14px}.bar-row{display:grid;grid-template-columns:minmax(125px,180px) 1fr 100px;gap:12px;align-items:center}.bar-track{height:18px;background:var(--code);border-radius:99px;overflow:hidden}.bar{height:100%;border-radius:99px}.bar-label{font-size:14px;font-weight:700}.bar-value{text-align:right;font:12px ui-monospace,monospace}.sa{background:var(--green)}.gwo{background:var(--blue)}.fcfs{background:var(--purple)}
+    button,.button{border:0;border-radius:9px;padding:9px 14px;background:linear-gradient(110deg,var(--green),var(--blue));color:#fff;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}.secondary{background:var(--code);color:var(--fg);border:1px solid var(--line)}
+    .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.controls select{padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--fg)}
+    footer{position:fixed;bottom:0;left:0;right:0;z-index:4;display:flex;justify-content:center;align-items:center;gap:10px;padding:9px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px)}
+    footer span{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:7px 13px;font:12px ui-monospace,monospace}
+    @media(max-width:700px){header{align-items:flex-start;flex-direction:column;gap:8px}nav{width:100%}.bar-row{grid-template-columns:105px 1fr 78px;gap:7px}.bar-label{font-size:12px}}
+    @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0a1517;--panel:#112124;--fg:#e6f0ee;--muted:#8aa3a0;--line:#21393c;--green:#36d6bd;--blue:#9ca8ff;--purple:#bd9cf2;--code:#173035}.hero{background:linear-gradient(130deg,#123b36,#112124 55%,#292344)}.callout{background:#12352f}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span>SIMULASI</span> CloudSim Plus</div>
+    <nav id="nav"></nav>
+  </header>
+  <main>
+    <section class="page" id="ringkasan" data-title="Ringkasan">
+      <div class="hero">
+        <p class="chip">PENJADWALAN TASK CLOUD · CloudSim Plus 8.0.0</p>
+        <h1>Hybrid SA-TS vs Hybrid GA-GWO vs FCFS</h1>
+        <p class="lead">Perbandingan tiga strategi pemetaan task yang dijalankan pada infrastruktur dan workload yang sama. Kedua hybrid memakai optimasi pemetaan; FCFS menjadi baseline arrival-order pada broker CloudSim Plus.</p>
+        <a class="button" href="comparison-1000.csv">Unduh hasil CSV</a>
+        <a class="button secondary" href="dataset-1000.csv">Unduh dataset 1.000 task</a>
+      </div>
+      <div class="cards" id="summary"></div>
+      <div class="callout"><strong>Catatan validitas:</strong> panjang task dibangkitkan secara deterministik dengan seed 20261201 (workload sintetis 1.000 task, campuran task ringan dan berat), bukan klaim sebagai salinan Google Cluster Trace. Setiap metode memakai dataset dan kapasitas VM yang identik. Makespan dan penyelesaian cloudlet diukur oleh CloudSim Plus.</div>
+      <h3>Ringkasan metodologi</h3>
+      <div class="cards">
+        <article class="card green"><strong>Hybrid SA-TS</strong>Simulated Annealing menerima langkah yang memburuk secara probabilistik pada suhu yang menurun. Tabu List dengan tenure 11 mencegah perpindahan berulang; aspiration mengizinkan langkah tabu yang memecahkan solusi terbaik.</article>
+        <article class="card blue"><strong>Hybrid GA-GWO</strong>Alpha, beta, dan delta Grey Wolf memandu populasi; crossover dan mutasi Genetic Algorithm menjaga keragaman. Individu terbaik (greedy seed) dipertahankan pada setiap generasi.</article>
+        <article class="card purple"><strong>FCFS baseline</strong>CloudSim Plus menyediakan engine dan broker, bukan FCFS siap-pakai. Baseline ini didefinisikan eksplisit: task ID berurutan diikat bergiliran ke VM; CloudletSchedulerSpaceShared melayani antrean first-come first-served.</article>
+      </div>
+    </section>
+
+    <section class="page" id="host" data-title="Infrastruktur">
+      <h2>Arsitektur Datacenter & Host</h2>
+      <p class="lead">Satu datacenter dengan 4 host homogen. Setiap host menyediakan 8 PE @ 10.000 MIPS, RAM 64 GiB, bandwidth 100.000 Mbps, dan storage 1.000.000 MB.</p>
+      <div class="cards">
+        <div class="card green"><strong>Datacenter</strong>DatacenterSimple dengan VmAllocationPolicyRoundRobin</div>
+        <div class="card blue"><strong>4 × Host</strong>8 PE per host · total 32 PE fisik</div>
+        <div class="card purple"><strong>Resource sharing</strong>VmSchedulerTimeShared untuk alokasi PE host ke VM</div>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Host</th><th>PE</th><th>MIPS / PE</th><th>RAM</th><th>Bandwidth</th><th>Storage</th></tr></thead><tbody>
+        <tr><td>Host 0–3</td><td>8 per host</td><td>10.000</td><td>65.536 MB</td><td>100.000 Mbps</td><td>1.000.000 MB</td></tr>
+      </tbody></table></div>
+      <p class="muted">Konfigurasi identik diterapkan ulang pada tiga simulasi CloudSim terpisah untuk menghindari state yang tertinggal antar-run.</p>
+    </section>
+
+    <section class="page" id="vm" data-title="Katalog VM">
+      <h2>Katalog 8 Virtual Machine</h2>
+      <p class="lead">VM heterogen, masing-masing dengan dua PE. Kapasitas MIPS tercantum per PE; Cloudlet menggunakan satu PE dan CloudletSchedulerSpaceShared.</p>
+      <div class="table-wrap"><table><thead><tr><th>VM</th><th>Host target</th><th>PE</th><th>MIPS / PE</th><th>Kapasitas total</th><th>RAM</th><th>Scheduler</th></tr></thead><tbody>
+        <tr><td>VM 0–1</td><td>Host 0</td><td>2</td><td>1.000</td><td>2.000 MIPS</td><td>4.096 MB</td><td>SpaceShared</td></tr>
+        <tr><td>VM 2–3</td><td>Host 1</td><td>2</td><td>1.500</td><td>3.000 MIPS</td><td>4.096 MB</td><td>SpaceShared</td></tr>
+        <tr><td>VM 4–5</td><td>Host 2</td><td>2</td><td>2.000</td><td>4.000 MIPS</td><td>4.096 MB</td><td>SpaceShared</td></tr>
+        <tr><td>VM 6–7</td><td>Host 3</td><td>2</td><td>2.500</td><td>5.000 MIPS</td><td>4.096 MB</td><td>SpaceShared</td></tr>
+      </tbody></table></div>
+      <p class="muted">VM dialokasikan oleh VmAllocationPolicyRoundRobin. Kolom host menunjukkan penempatan host berurutan berdasarkan kebijakan tersebut.</p>
+    </section>
+
+    <section class="page" id="metode" data-title="Algoritma">
+      <h2>Rancangan Hybrid Metaheuristik</h2>
+      <div class="cards">
+        <article class="card green"><strong>SA-TS · Simulated Annealing + Tabu Search</strong>
+          <ol><li>Mulai dari jadwal greedy yang sama untuk menjaga baseline kualitas.</li><li>Pilih satu task dan pindahkan ke VM lain untuk membentuk tetangga.</li><li>Filter perpindahan tabu kecuali memenuhi aspiration (memperbaiki best-so-far).</li><li>Terima solusi yang lebih baik; solusi lebih buruk diterima dengan probabilitas exp(−Δ/T).</li><li>Turunkan suhu geometris hingga 350 iterasi selesai.</li></ol></article>
+        <article class="card blue"><strong>GA-GWO · Genetic Algorithm + Grey Wolf Optimization</strong>
+          <ol><li>Inisialisasi populasi 24 kandidat, termasuk satu jadwal greedy.</li><li>Urutkan fitness berdasarkan makespan; pilih alpha, beta, dan delta.</li><li>GWO mengarahkan gen ke tiga pemimpin, dengan parameter konvergensi a yang menurun.</li><li>Tambahkan crossover dan mutasi GA pada offspring.</li><li>Elitism mempertahankan solusi alpha terbaik pada tiap generasi.</li></ol></article>
+      </div>
+      <h3>Fitness yang dioptimalkan</h3>
+      <div class="code">fitness(schedule) = makespan(schedule) = max(finish_time(task))<br>task_duration = task_length_MI / vm_MIPS_per_PE<br>best schedule = argmin(makespan)</div>
+      <p class="muted">Metrik energi bukan fitness utama. Nilainya adalah estimasi transparan dari busy/idle PE menggunakan model linear 200 W saat aktif dan 50 W saat idle.</p>
+    </section>
+
+    <section class="page" id="log" data-title="Log Eksekusi">
+      <h2>Urutan Eksekusi</h2>
+      <p class="lead">Simulasi Java membentuk dataset, menghitung pemetaan, lalu menjalankan tiga instance CloudSim Plus. Jika ada cloudlet gagal, runner berhenti dengan error alih-alih melaporkan keberhasilan.</p>
+      <div class="code" id="runlog"></div>
+      <h3>Artefak hasil</h3>
+      <div class="cards">
+        <div class="card green"><strong>results/dataset-1000.csv</strong>Task ID dan panjang instruksi (MI) untuk workload yang digunakan seluruh metode.</div>
+        <div class="card blue"><strong>results/comparison-1000.csv</strong>Ringkasan makespan, throughput, utilisasi, estimasi energi, dan waktu optimasi.</div>
+        <div class="card purple"><strong>results/task-mapping-1000.csv</strong>Pemetaan masing-masing dari 1.000 task ke VM untuk setiap metode.</div>
+      </div>
+    </section>
+
+    <section class="page" id="hasil" data-title="Hasil 1000 Task">
+      <h2>Hasil Perbandingan · 1.000 Task</h2>
+      <p class="lead">Metrik makespan dan throughput berasal dari waktu Cloudlet di CloudSim Plus; utilization dihitung dari CPU time aktual. Klik judul kolom untuk memahami arti metrik.</p>
+      <div class="table-wrap"><table id="results-table"><thead><tr>
+        <th>Algoritma</th><th title="Waktu finish cloudlet terakhir">Makespan (s)</th><th title="Task selesai dibagi makespan">Throughput (task/s)</th><th title="Total actual CPU time / total kapasitas PE hingga makespan">Utilisasi CPU</th><th title="Model linear: 200 W aktif, 50 W idle per PE">Estimasi energi (J)</th><th>Cloudlet selesai</th><th>Waktu optimasi (ms)</th>
+      </tr></thead><tbody></tbody></table></div>
+      <h3>Distribusi task per VM</h3>
+      <div class="table-wrap"><table id="counts-table"><thead><tr><th>VM</th><th>SA-TS</th><th>GA-GWO</th><th>FCFS</th></tr></thead><tbody></tbody></table></div>
+      <div class="callout" id="winner"></div>
+      <h3>Contoh pemetaan (25 task pertama)</h3>
+      <div class="table-wrap"><table id="mapping-table"><thead><tr><th>Task ID</th><th>Length (MI)</th><th>SA-TS VM</th><th>GA-GWO VM</th><th>FCFS VM</th></tr></thead><tbody></tbody></table></div>
+      <a class="button" href="task-mapping-1000.csv">Unduh semua pemetaan task</a>
+    </section>
+
+    <section class="page" id="grafik" data-title="Grafik Metrik">
+      <h2>Visualisasi Komparasi</h2>
+      <p class="lead">Perbandingan panjang batang dinormalisasi per metrik; makespan, energi, dan waktu optimasi makin kecil makin baik, sedangkan throughput dan utilisasi makin besar makin baik.</p>
+      <div class="chart-card"><h3>Makespan — lebih rendah lebih baik</h3><div class="chart" id="chart-makespan"></div></div>
+      <div class="chart-card"><h3>Throughput — lebih tinggi lebih baik</h3><div class="chart" id="chart-throughput"></div></div>
+      <div class="chart-card"><h3>Utilisasi CPU — lebih tinggi lebih baik</h3><div class="chart" id="chart-utilization"></div></div>
+      <div class="chart-card"><h3>Estimasi energi — lebih rendah lebih baik</h3><div class="chart" id="chart-energy"></div></div>
+    </section>
+  </main>
+  <footer><button class="secondary" id="prev" aria-label="Halaman sebelumnya">←</button><span id="pager"></span><button class="secondary" id="next" aria-label="Halaman berikutnya">→</button></footer>
+  <script>
+    const DATA={"taskCount":1000,"taskLengths":[14904,1551,4750,1184,1229,16091,3557,3534,1017,4248,14482,4918,1886,3523,3098,12616,3725,2613,2941,3437,11222,2443,2910,2149,3974,16532,2655,2277,4750,3917,15716,2709,1589,2021,1192,10531,4422,1700,3024,1297,13028,1836,2552,4107,4451,11203,1095,1773,2972,1594,17379,3031,1632,1577,2465,16268,4246,1330,1241,4416,10945,2791,4689,3936,2231,9589,1064,2933,1557,3890,9669,1376,3621,4908,2681,13879,2593,2476,3337,3129,9544,3966,3669,1518,4703,17741,1916,1508,1418,2689,10057,2478,2480,3540,4590,8861,2865,4119,3504,4728,18456,2936,4105,1293,1653,9761,2555,1872,2886,4413,18355,4659,4573,1360,1734,19807,1016,4973,2456,1912,17046,4772,3664,2496,2179,14223,3911,2993,3734,3284,11988,1826,1118,4692,2346,18389,3931,1456,4496,2435,13048,2515,4216,1949,3353,10357,4418,3375,2369,4098,9771,2472,3461,1451,4141,14882,3355,3336,4644,1680,11476,1597,2573,3612,4253,18036,1073,2804,2459,1505,11666,1301,3667,1835,1092,12912,4991,1289,2243,3412,15836,1326,2309,4590,2988,16344,1051,2549,1100,3435,11431,2189,3704,4459,3802,16682,1305,1665,2316,2039,13591,2742,3599,1575,1894,16030,2561,1958,4296,3549,15654,3724,3793,1195,3610,12852,3342,2810,2649,2322,12214,1079,1550,2759,1218,14568,4380,3295,4862,1307,15105,2030,4145,4059,1163,8214,1394,3570,1895,2980,19274,4051,1583,1312,1820,13931,3519,2967,3739,4608,11912,3511,1495,2989,1672,13217,2132,4759,4901,3840,16380,3731,3052,1718,1743,13626,1675,2055,2886,3978,10359,4239,2776,1871,1545,18307,1753,2960,4660,2638,10774,4898,4541,1394,3744,14183,1596,3948,4455,4248,16117,1019,3794,4819,3982,18175,1788,4506,2563,3505,9697,4543,1160,2093,2530,13860,1164,4461,4346,3968,11428,4117,3801,4823,3226,11637,4195,2188,4956,2247,17021,4289,3505,2054,3545,15162,4623,2594,1285,1062,12068,4215,4311,1382,3610,8969,3564,4215,3123,3360,8290,3849,3788,1426,3201,11113,4272,1055,3801,3409,17514,3846,1606,4009,1254,13064,2959,3019,1079,2029,8373,3120,4808,3362,4751,13058,4062,1362,1205,3288,16583,3286,1651,4553,3146,15348,1355,2359,3221,4001,17588,3968,4990,3183,2851,15251,4451,3165,1966,4712,8895,1171,1015,4019,3748,18949,3676,2608,2372,1565,19960,4033,4331,2766,4896,18990,2950,1515,1588,3181,11772,2660,2321,4818,3525,11526,3268,1044,4252,4878,9214,1704,3059,2102,1368,19643,1380,4601,4411,1461,19511,4825,1312,3689,4258,14729,2865,3161,4753,1834,8037,4870,2731,4952,1982,15190,4982,1385,3550,4915,14045,2655,2890,2235,2691,13484,1714,3258,2873,2479,11879,3058,1186,3804,1207,17812,4036,4445,2770,2191,12493,3719,4238,3845,3161,17382,1142,1295,3336,2645,9992,1662,4586,1181,4596,18641,1310,2320,4031,4123,17916,1505,3241,2718,2771,8735,4389,3554,3499,4639,18617,3565,4088,2025,4660,19932,3059,3345,1257,1184,9730,1209,2503,2603,4337,14880,2698,3320,3617,2607,17366,3363,2775,4724,1134,11550,3068,1723,3989,4577,16581,4999,2958,1827,2696,14736,1702,2553,4226,2079,17438,1571,1367,4397,3886,19509,4900,3576,1041,3679,8357,1333,3790,2633,2976,10182,1477,4977,3201,4752,17893,2500,1937,3720,3006,8979,2850,4913,2141,3251,17822,1075,1501,2110,2480,18954,4569,2992,4217,2836,16517,2579,2926,3666,1185,14877,1934,3028,3938,2108,16151,3045,1963,1475,4601,13839,2471,1502,1525,1397,17861,3040,1258,1608,4715,8837,2083,1442,3749,4512,15638,4329,2587,1178,1345,13027,1302,4596,2347,3852,15249,4333,3845,2650,1154,15117,3685,2148,4762,4418,10543,1923,2862,2716,4817,9988,3061,4034,3234,2008,13687,4259,2998,2184,1156,9238,3345,3470,2753,2195,9086,2731,2022,3024,1397,14103,1242,4811,4728,2321,11359,2251,3760,2055,4441,16775,1356,2915,3973,1381,11046,3947,1924,3982,1346,18146,4419,3068,4829,3835,8223,1078,3053,4432,3686,11147,1707,3860,3856,3707,16302,2341,1562,4547,3284,9298,3817,4261,4414,3090,16896,3340,3721,2869,2215,17895,4283,3997,4696,4550,12360,3113,1785,1812,3971,19163,1452,1146,1946,2927,10007,4772,4844,2095,1255,18296,2360,1308,2792,2165,11858,3436,1953,4372,4049,12799,2159,1447,3369,4378,9941,2524,2200,3835,3599,15413,2738,3531,3823,2819,16537,3139,1081,4346,3532,18444,2249,3880,1360,3022,14890,2811,1605,4271,4605,12038,2791,4665,2666,1941,17077,2933,3483,4865,4381,11595,1492,3835,3018,1568,8304,1287,3040,1029,2241,19125,1209,3244,3166,2379,17206,4273,3017,2243,3901,19849,1915,3874,3850,1292,14243,4728,3363,1146,4429,11389,4350,4610,4377,2544,11168,1404,1153,4901,3049,16395,1800,2438,4026,1042,14870,1646,4150,3101,3109,10033,1967,1872,2695,2298,8544,1356,1871,2250,3998,15778,4448,4130,4124,4789,18737,1921,2797,2717,4037,9291,3800,4020,2035,3180,19136,1225,4773,4422,4544,9603,4698,1860,2019,3938,8740,3612,3137,1461,2845,14720,2922,4043,1294,3466,15490,2809,4311,1642,2239,10183,4575,3065,2579,2367,17711,1601,2637,2452,2392,11435,3551,4926,2849,3031,13085,2260,4949,3499,4128,10824,3451,4661,2714,3215,10547,4137,3031,2870,2754,15060,1446,3747,1686,2951,17172,2859,1688,4427,4632,9106,2351,1791,3537,1892,8865,1058,2564,1698,1011,12339,1622,3097,1174,3263,19261,3301,1086,1118,2912,12577,2346,4656,4067,3016,12205,3302,3782,1498,4283,13747,3055,3433,1280,3869,8666,4633,3465,4625,3061,19832,3433,1412,3329,4692,15794,1863,3832,1207,2037,15520,2239,3334,2946,4635,14955,1841,2360,2632,3417,8234,2300,1800,1282,4846,12412,2090,3351,1520,4103,13993,2832,2736,2972,1825,11336,2071,2797,2306,1487,12876,1975,4593,2850,4089],"results":[{"name":"Hybrid SA-TS","key":"saTs","makespan":198.32266666666672,"throughput":5.042287988597705,"utilization":94.39475631462523,"energy":607953.0083333331,"completed":1000,"optimizerMs":33.667963,"counts":[163,163,168,161,95,104,71,75],"mapping":[6,6,7,7,4,7,4,3,5,6,7,5,2,2,3,4,3,0,0,1,6,1,2,5,4,5,3,2,5,3,4,2,1,0,0,6,3,2,1,1,5,0,2,2,3,6,0,1,7,0,7,4,0,2,3,7,4,1,1,2,6,2,3,3,0,6,0,1,1,2,4,0,5,2,0,4,1,0,3,3,5,1,2,5,5,6,0,1,0,3,7,3,2,7,6,7,2,4,3,3,6,0,5,1,0,5,1,2,1,2,7,4,2,0,3,7,0,5,0,1,4,3,3,0,1,4,2,2,5,1,6,0,1,5,3,5,3,0,2,2,6,0,3,1,0,5,2,1,3,1,7,0,2,3,6,7,3,3,4,0,6,1,4,2,2,6,0,0,3,1,4,0,5,1,3,7,4,2,3,3,5,0,1,2,2,6,1,0,0,3,5,1,4,3,2,7,1,0,3,0,4,2,4,1,1,7,0,3,2,3,6,2,1,0,4,5,1,3,0,0,4,3,2,2,3,6,3,5,2,0,7,3,1,1,0,4,2,3,0,5,7,2,0,3,0,6,5,2,3,3,5,0,1,2,1,6,0,5,4,2,4,3,1,1,2,7,0,3,5,4,6,2,0,1,2,7,3,3,5,0,4,2,3,1,1,6,0,3,2,5,5,1,0,7,1,6,0,2,3,5,7,3,0,1,2,4,3,5,4,3,6,2,0,2,0,7,3,1,1,5,7,4,3,1,2,5,2,0,0,3,5,4,3,1,3,6,0,2,4,1,6,4,0,1,2,7,4,1,3,3,6,2,0,4,1,6,2,1,0,1,4,3,7,3,5,4,0,0,2,5,7,2,2,7,3,5,1,1,3,5,7,2,2,0,1,4,3,0,1,3,6,5,0,5,2,6,2,1,1,0,7,4,3,5,3,6,0,0,2,5,4,2,1,2,1,5,3,0,5,2,7,0,3,0,1,4,0,3,2,1,5,3,1,0,2,6,0,1,7,1,4,2,3,5,1,7,6,0,3,7,6,0,2,1,3,7,0,1,2,5,4,3,2,3,0,6,2,5,1,0,4,2,3,0,1,7,0,3,5,1,5,2,3,0,2,6,2,3,5,7,7,0,2,1,0,4,3,1,3,5,6,0,2,2,5,4,1,0,3,2,5,1,3,3,2,7,2,0,4,1,5,3,1,3,0,6,2,0,4,2,7,3,1,0,2,5,1,4,3,0,6,0,1,4,2,7,2,3,1,0,6,0,3,1,1,4,0,2,3,4,6,2,1,5,3,7,0,2,0,1,4,3,1,2,5,5,3,3,5,0,6,0,2,4,1,7,1,2,3,1,7,3,2,0,5,4,0,1,2,1,6,2,0,3,3,5,1,2,3,2,6,2,0,1,0,7,1,1,0,3,7,4,3,1,0,5,2,2,5,4,4,0,0,2,3,3,1,2,0,1,5,4,2,0,1,6,7,3,6,1,4,2,2,0,0,7,1,7,6,2,4,2,3,0,5,6,1,1,6,1,7,2,2,3,0,6,4,0,5,3,5,1,2,0,1,7,1,2,3,2,7,4,0,5,3,4,4,1,2,3,6,5,2,0,1,5,3,4,0,5,7,3,1,4,6,6,0,1,2,4,4,3,2,1,1,7,3,0,5,2,4,5,0,3,2,7,1,0,1,3,6,2,0,5,0,4,1,2,3,2,5,3,0,5,1,6,0,4,1,2,6,2,0,3,5,7,3,4,1,0,4,2,2,3,0,7,1,3,5,1,2,0,1,2,2,7,0,5,4,1,6,3,3,0,2,6,0,5,5,1,4,7,3,1,5,5,3,1,0,0,7,1,2,2,2,4,1,3,5,0,5,3,2,3,1,7,0,0,3,2,6,1,0,3,4,7,5,2,3,2,6,1,0,1,3,4,5,0,1,2,6,0,3,2,7,5,3,1,1,4,7,0,2,1,0,7,5,3,1,4,4,2,2,1,3,5,4,1,0,2,7,0,3,1,3,6,5,2,2,3,6,0,4,3,5,7,1,0,1,2,5,3,0,3,4,6,2,5,1,2,4,1,2,4,5,3,3,0,2,1,7,0,2,0,1,6,4,3,0,7,7,5,1,1,4,5,2,2,4,0,5,0,3,1,2,7,1,6,1,4,6,3,2,6,3,6,0,1,0,2,4,1,4,1,2,6,3,3,1,5,7,1,2,0,4,5,3,0,2,7,4,1,2,2,3,5,3,1,0,2,7,0,1,2,3,5,2,3,3,2]},{"name":"Hybrid GA-GWO","key":"gaGwo","makespan":198.24133333333347,"throughput":5.044356710003292,"utilization":94.6439650997772,"energy":608889.3666666662,"completed":1000,"optimizerMs":348.390438,"counts":[153,150,157,163,95,108,85,89],"mapping":[6,4,3,3,5,7,3,4,2,5,7,1,4,2,2,4,3,6,3,1,0,4,3,1,1,1,7,6,7,3,4,6,7,0,6,3,7,2,1,5,5,1,7,7,3,7,0,2,7,6,6,7,0,3,3,7,1,4,7,3,7,1,2,0,2,6,0,7,3,5,4,7,5,0,6,4,6,0,7,3,6,1,7,3,5,6,0,3,0,5,4,3,4,7,6,6,2,4,3,2,6,0,0,3,0,5,1,5,1,5,7,4,2,0,3,7,1,5,7,5,4,3,3,0,1,4,2,2,5,1,6,3,1,5,3,2,4,0,2,2,6,0,3,1,0,5,2,0,3,1,7,0,4,6,6,7,3,3,6,0,5,1,4,2,2,6,0,0,3,1,4,0,5,1,6,7,4,2,3,0,5,0,1,2,2,6,1,0,7,3,5,1,4,3,2,7,1,0,3,0,4,2,4,1,1,7,0,3,2,3,6,2,1,0,4,5,2,3,0,0,4,3,2,2,3,1,3,0,2,0,7,3,6,1,0,7,5,3,0,3,6,2,0,3,0,2,5,2,3,3,5,0,0,2,6,6,3,5,4,2,4,3,1,1,2,7,0,3,2,4,6,2,0,1,2,7,3,3,5,5,4,2,3,4,1,5,0,3,2,5,5,1,0,7,1,6,0,6,3,5,7,3,0,1,2,4,3,5,4,3,6,2,0,2,0,7,3,1,1,5,7,4,3,1,2,2,2,5,0,3,5,4,3,1,3,6,0,2,7,1,6,4,0,1,5,7,4,1,3,5,6,2,0,4,5,6,2,1,0,1,4,3,7,3,5,4,0,0,2,5,7,2,2,7,3,5,1,1,3,5,5,2,2,0,1,4,3,6,1,3,6,5,0,5,2,6,0,1,1,0,7,4,3,5,3,6,0,1,2,5,4,2,1,2,1,5,3,0,5,2,7,0,3,0,1,4,0,3,2,1,5,3,6,0,2,6,0,1,7,1,4,2,3,5,1,7,6,0,3,7,6,0,5,1,3,7,0,5,2,5,4,3,2,3,0,6,2,5,1,0,4,2,3,0,1,7,2,3,5,1,5,2,3,0,2,6,2,3,5,7,7,0,2,1,0,4,3,1,3,5,6,0,2,2,0,4,1,0,3,2,5,1,3,3,2,7,2,0,4,1,5,3,1,3,3,6,2,0,6,2,7,3,1,0,7,5,6,4,3,0,6,0,1,4,2,7,2,3,1,0,6,4,3,1,1,4,0,2,3,0,6,2,7,5,3,7,0,2,0,1,4,3,1,2,5,5,3,3,5,0,6,0,2,4,1,7,1,2,4,1,7,3,2,0,5,4,0,1,6,1,6,2,0,3,3,5,1,6,3,2,6,2,0,1,0,7,1,6,0,3,7,4,3,1,0,5,2,2,5,4,4,0,1,2,3,3,1,2,0,1,5,4,2,0,1,6,7,3,6,1,4,2,2,0,0,7,1,7,6,2,4,2,3,0,5,6,1,1,6,1,7,2,2,3,0,6,4,0,5,3,5,1,2,0,1,7,1,2,3,2,7,4,0,5,3,4,4,1,2,3,6,5,2,0,1,5,3,4,0,5,7,3,1,2,6,6,0,1,2,4,4,3,2,1,1,7,3,0,3,2,4,5,0,3,2,7,1,0,1,3,6,2,0,5,0,4,1,2,3,2,5,3,0,5,1,6,0,4,1,2,6,2,0,3,5,7,3,7,1,0,4,2,2,3,0,7,1,3,5,1,2,0,1,2,2,7,0,5,4,1,6,3,3,0,2,6,0,5,5,1,4,7,3,1,5,5,3,1,0,0,7,1,2,2,2,4,1,3,5,0,5,3,2,3,1,7,0,0,3,2,6,1,0,3,4,7,5,2,3,2,6,1,0,1,3,4,5,0,1,2,6,0,3,2,7,5,3,1,1,4,7,0,2,1,0,7,5,3,1,4,4,2,2,1,3,5,4,1,0,2,7,0,3,1,3,6,5,2,2,3,6,0,4,3,5,7,1,0,1,2,5,3,0,3,4,6,2,5,1,2,4,1,2,4,5,3,3,0,2,1,7,0,2,0,1,6,4,3,0,7,7,5,1,1,4,5,2,2,4,0,5,0,3,1,2,7,1,6,1,4,6,3,2,6,3,6,0,1,0,2,4,1,4,1,2,6,3,3,1,5,7,1,2,0,4,5,3,0,2,7,4,1,2,2,3,5,3,1,0,2,7,0,1,2,3,5,2,3,3,2]},{"name":"FCFS CloudSim Plus","key":"fcfs","makespan":361.439,"throughput":2.766718588752182,"utilization":58.7739084834047,"energy":798987.5849999996,"completed":1000,"optimizerMs":0.0,"counts":[125,125,125,125,125,125,125,125],"mapping":[0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7]}]};
+    const pages=[...document.querySelectorAll('.page')];
+    const fmt=(n,d=2)=>Number(n).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+    const colors={saTs:'sa',gaGwo:'gwo',fcfs:'fcfs'};
+    document.querySelector('#nav').innerHTML=pages.map(p=>`<a href="#${p.id}">${p.dataset.title}</a>`).join('');
+    function showPage(){let id=location.hash.slice(1);if(!pages.some(p=>p.id===id))id=pages[0].id;pages.forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+id));const index=pages.findIndex(p=>p.id===id);document.querySelector('#pager').textContent=`${index+1} / ${pages.length}`;scrollTo(0,0)}
+    const go=step=>{const index=pages.findIndex(p=>p.classList.contains('active'));location.hash=pages[Math.max(0,Math.min(pages.length-1,index+step))].id};
+    addEventListener('hashchange',showPage);document.querySelector('#prev').onclick=()=>go(-1);document.querySelector('#next').onclick=()=>go(1);
+    addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+    const methods=DATA.results;
+    const bestMakespan=methods.reduce((a,b)=>a.makespan<b.makespan?a:b);
+    const summary=[['Dataset',`${DATA.taskCount} task`],['Metode','3 algoritma'],['VM','8 heterogen'],['Simulasi selesai',`${methods.every(r=>r.completed===DATA.taskCount)?'100%':'Gagal'} sukses`]];
+    document.querySelector('#summary').innerHTML=summary.map((x,i)=>`<article class="card ${['green','blue','purple'][i%3]}"><strong>${x[0]}</strong><div class="value">${x[1]}</div></article>`).join('');
+    document.querySelector('#results-table tbody').innerHTML=methods.map(r=>`<tr><td><strong>${r.name}</strong></td><td class="num">${fmt(r.makespan,3)}</td><td class="num">${fmt(r.throughput,3)}</td><td class="num">${fmt(r.utilization)}%</td><td class="num">${fmt(r.energy,1)}</td><td class="num">${r.completed} / ${DATA.taskCount}</td><td class="num">${fmt(r.optimizerMs,1)}</td></tr>`).join('');
+    document.querySelector('#counts-table tbody').innerHTML=methods[0].counts.map((_,vm)=>`<tr><td>VM ${vm}</td>${methods.map(r=>`<td class="num">${r.counts[vm]}</td>`).join('')}</tr>`).join('');
+    document.querySelector('#winner').innerHTML=`Makespan terendah pada run ini: <strong>${bestMakespan.name}</strong> (${fmt(bestMakespan.makespan,3)} s). Hasil ini adalah satu run deterministik (seed workload 20261201); bukan klaim signifikansi statistik atau generalisasi untuk semua workload.`;
+    document.querySelector('#mapping-table tbody').innerHTML=Array.from({length:25},(_,i)=>`<tr><td>${i}</td><td class="num">${DATA.taskLengths[i]}</td>${methods.map(r=>`<td>VM ${r.mapping[i]}</td>`).join('')}</tr>`).join('');
+    function drawChart(id,key){const values=methods.map(m=>m[key]);const max=Math.max(...values)||1;document.querySelector(`#chart-${id}`).innerHTML=methods.map(r=>{const width=Math.max(2,100*r[key]/max);return `<div class="bar-row"><div class="bar-label">${r.name}</div><div class="bar-track"><div class="bar ${colors[r.key]}" style="width:${width}%"></div></div><div class="bar-value">${id==='utilization'?fmt(r[key],1)+'%':fmt(r[key],id==='throughput'?3:1)}</div></div>`}).join('')}
+    drawChart('makespan','makespan');drawChart('throughput','throughput');drawChart('utilization','utilization');drawChart('energy','energy');
+    document.querySelector('#runlog').innerHTML=`[INFO] CloudSim Plus 8.0.0 initialized<br>[INFO] Workload: ${DATA.taskCount} deterministic synthetic tasks, seed 20261201<br>[INFO] Infrastructure: ${4} hosts × 8 PE; 8 heterogeneous VMs<br>[INFO] Hybrid SA-TS: 350 iterations, Tabu tenure 11<br>[INFO] Hybrid GA-GWO: 350 iterations, population 24<br>[INFO] All algorithms use the same task lengths and VM catalog<br>${methods.map(r=>`[SUCCESS] ${r.name}: ${r.completed}/${DATA.taskCount} cloudlets, makespan ${fmt(r.makespan,3)} s`).join('<br>')}<br>[INFO] CSV and HTML report generated under results/`;
+    showPage();
+  </script>
+</body>
+</html>

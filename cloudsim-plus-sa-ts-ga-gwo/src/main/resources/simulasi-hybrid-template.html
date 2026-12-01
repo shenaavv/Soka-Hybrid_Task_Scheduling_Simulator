@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Perbandingan Penjadwalan Hybrid · CloudSim Plus</title>
+  <style>
+    :root{color-scheme:light;--bg:#eef3f2;--panel:#fff;--fg:#10201f;--muted:#5a6e6c;--line:#d3dfdd;--green:#0b8f7f;--blue:#5265d8;--purple:#8055c7;--code:#e3ecea}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+    header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:18px;padding:12px clamp(14px,4vw,48px);background:var(--panel);border-bottom:1px solid var(--line)}
+    .brand{font-weight:800;white-space:nowrap}.brand span{background:linear-gradient(110deg,var(--green),var(--blue));color:#fff;padding:3px 8px;border-radius:6px;font-size:12px}
+    nav{display:flex;gap:5px;overflow:auto;flex:1}nav a{color:var(--muted);text-decoration:none;padding:7px 12px;border-radius:99px;white-space:nowrap;font-size:14px;font-weight:650}nav a.active{background:linear-gradient(90deg,var(--green),var(--blue));color:#fff}
+    main{max-width:1180px;margin:auto;padding:30px clamp(14px,4vw,42px) 70px}.page{display:none}.page.active{display:block;animation:fade .25s}@keyframes fade{from{opacity:.5;transform:translateY(4px)}}
+    h1,h2{line-height:1.15;letter-spacing:-.03em}h1{font-size:clamp(30px,5vw,52px);margin:0 0 12px;background:linear-gradient(100deg,var(--fg),var(--green),var(--blue));color:transparent;background-clip:text}
+    h2{font-size:clamp(26px,4vw,40px);margin:0 0 10px}h3{margin:26px 0 10px}.lead{color:var(--muted);max-width:820px}.hero,.card,.table-wrap,.chart-card{background:var(--panel);border:1px solid var(--line);border-radius:18px}
+    .hero{padding:clamp(20px,4vw,40px);background:linear-gradient(130deg,#d9f3ed,#fff 52%,#e8eaff);margin-bottom:20px}.hero p{max-width:850px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px;margin:18px 0}.card{padding:18px}.card strong{display:block;margin-bottom:6px}.card .value{font:750 22px ui-monospace,monospace}.green{border-left:5px solid var(--green)}.blue{border-left:5px solid var(--blue)}.purple{border-left:5px solid var(--purple)}
+    .muted{color:var(--muted)}.chip{display:inline-block;background:var(--code);border:1px solid var(--line);border-radius:99px;padding:5px 10px;margin:3px;font-size:13px}
+    .table-wrap{overflow:auto;margin:16px 0}table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line)}th{background:var(--code);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}td.num{text-align:right;font-family:ui-monospace,monospace}tr:last-child td{border-bottom:0}
+    .callout{padding:14px 18px;background:#e4f5ef;border-left:4px solid var(--green);border-radius:0 12px 12px 0}.code{font:13px/1.65 ui-monospace,monospace;background:#0d171a;color:#c5e7df;padding:16px;border-radius:14px;overflow:auto}
+    .chart-card{padding:18px;margin:16px 0}.chart{display:grid;gap:14px}.bar-row{display:grid;grid-template-columns:minmax(125px,180px) 1fr 100px;gap:12px;align-items:center}.bar-track{height:18px;background:var(--code);border-radius:99px;overflow:hidden}.bar{height:100%;border-radius:99px}.bar-label{font-size:14px;font-weight:700}.bar-value{text-align:right;font:12px ui-monospace,monospace}.sa{background:var(--green)}.gwo{background:var(--blue)}.fcfs{background:var(--purple)}
+    button,.button{border:0;border-radius:9px;padding:9px 14px;background:linear-gradient(110deg,var(--green),var(--blue));color:#fff;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}.secondary{background:var(--code);color:var(--fg);border:1px solid var(--line)}
+    .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.controls select{padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--fg)}
+    footer{position:fixed;bottom:0;left:0;right:0;z-index:4;display:flex;justify-content:center;align-items:center;gap:10px;padding:9px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px)}
+    footer span{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:7px 13px;font:12px ui-monospace,monospace}
+    @media(max-width:700px){header{align-items:flex-start;flex-direction:column;gap:8px}nav{width:100%}.bar-row{grid-template-columns:105px 1fr 78px;gap:7px}.bar-label{font-size:12px}}
+    @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0a1517;--panel:#112124;--fg:#e6f0ee;--muted:#8aa3a0;--line:#21393c;--green:#36d6bd;--blue:#9ca8ff;--purple:#bd9cf2;--code:#173035}.hero{background:linear-gradient(130deg,#123b36,#112124 55%,#292344)}.callout{background:#12352f}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span>SIMULASI</span> CloudSim Plus</div>
+    <nav id="nav"></nav>
+  </header>
+  <main>
+    <section class="page" id="ringkasan" data-title="Ringkasan">
+      <div class="hero">
+        <p class="chip">PENJADWALAN TASK CLOUD · __CLOUDSIM__</p>
+        <h1>Hybrid SA-TS vs Hybrid GA-GWO vs FCFS</h1>
+        <p class="lead">Perbandingan tiga strategi pemetaan task yang dijalankan pada infrastruktur dan workload yang sama. Kedua hybrid memakai optimasi pemetaan; FCFS menjadi baseline arrival-order pada broker CloudSim Plus.</p>
+        <a class="button" href="comparison-1000.csv">Unduh hasil CSV</a>
+        <a class="button secondary" href="dataset-1000.csv">Unduh dataset 1.000 task</a>
+      </div>
+      <div class="cards" id="summary"></div>
+      <div class="callout"><strong>Catatan validitas:</strong> panjang task dibangkitkan secara deterministik dengan seed __SEED__ (workload sintetis 1.000 task, campuran task ringan dan berat), bukan klaim sebagai salinan Google Cluster Trace. Setiap metode memakai dataset dan kapasitas VM yang identik. Makespan dan penyelesaian cloudlet diukur oleh CloudSim Plus.</div>
+      <h3>Ringkasan metodologi</h3>
+      <div class="cards">
+        <article class="card green"><strong>Hybrid SA-TS</strong>Simulated Annealing menerima langkah yang memburuk secara probabilistik pada suhu yang menurun. Tabu List dengan tenure 11 mencegah perpindahan berulang; aspiration mengizinkan langkah tabu yang memecahkan solusi terbaik.</article>
+        <article class="card blue"><strong>Hybrid GA-GWO</strong>Alpha, beta, dan delta Grey Wolf memandu populasi; crossover dan mutasi Genetic Algorithm menjaga keragaman. Individu terbaik (greedy seed) dipertahankan pada setiap generasi.</article>
+        <article class="card purple"><strong>FCFS baseline</strong>CloudSim Plus menyediakan engine dan broker, bukan FCFS siap-pakai. Baseline ini didefinisikan eksplisit: task ID berurutan diikat bergiliran ke VM; CloudletSchedulerSpaceShared melayani antrean first-come first-served.</article>
+      </div>
+    </section>
+
+    <section class="page" id="host" data-title="Infrastruktur">
+      <h2>Arsitektur Datacenter & Host</h2>
+      <p class="lead">Satu datacenter dengan 4 host homogen. Setiap host menyediakan 8 PE @ 10.000 MIPS, RAM 64 GiB, bandwidth 100.000 Mbps, dan storage 1.000.000 MB.</p>
+      <div class="cards">
+        <div class="card green"><strong>Datacenter</strong>DatacenterSimple dengan VmAllocationPolicyRoundRobin</div>
+        <div class="card blue"><strong>4 × Host</strong>8 PE per host · total 32 PE fisik</div>
+        <div class="card purple"><strong>Resource sharing</strong>VmSchedulerTimeShared untuk alokasi PE host ke VM</div>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Host</th><th>PE</th><th>MIPS / PE</th><th>RAM</th><th>Bandwidth</th><th>Storage</th></tr></thead><tbody>
+        <tr><td>Host 0–3</td><td>8 per host</td><td>10.000</td><td>65.536 MB</td><td>100.000 Mbps</td><td>1.000.000 MB</td></tr>
+      </tbody></table></div>
+      <p class="muted">Konfigurasi identik diterapkan ulang pada tiga simulasi CloudSim terpisah untuk menghindari state yang tertinggal antar-run.</p>
+    </section>
+
+    <section class="page" id="vm" data-title="Katalog VM">
+      <h2>Katalog 8 Virtual Machine</h2>
+      <p class="lead">VM heterogen, masing-masing dengan dua PE. Kapasitas MIPS tercantum per PE; Cloudlet menggunakan satu PE dan CloudletSchedulerSpaceShared.</p>
+      <div class="table-wrap"><table><thead><tr><th>VM</th><th>Host target</th><th>PE</th><th>MIPS / PE</th><th>Kapasitas total</th><th>RAM</th><th>Scheduler</th></tr></thead><tbody>
+        <tr><td>VM 0–1</td><td>Host 0</td><td>2</td><td>1.000</td><td>2.000 MIPS</td><td>4.096 MB</td><td>SpaceShared</td></tr>
+        <tr><td>VM 2–3</td><td>Host 1</td><td>2</td><td>1.500</td><td>3.000 MIPS</td><td>4.096 MB</td><td>SpaceShared</td></tr>
+        <tr><td>VM 4–5</td><td>Host 2</td><td>2</td><td>2.000</td><td>4.000 MIPS</td><td>4.096 MB</td><td>SpaceShared</td></tr>
+        <tr><td>VM 6–7</td><td>Host 3</td><td>2</td><td>2.500</td><td>5.000 MIPS</td><td>4.096 MB</td><td>SpaceShared</td></tr>
+      </tbody></table></div>
+      <p class="muted">VM dialokasikan oleh VmAllocationPolicyRoundRobin. Kolom host menunjukkan penempatan host berurutan berdasarkan kebijakan tersebut.</p>
+    </section>
+
+    <section class="page" id="metode" data-title="Algoritma">
+      <h2>Rancangan Hybrid Metaheuristik</h2>
+      <div class="cards">
+        <article class="card green"><strong>SA-TS · Simulated Annealing + Tabu Search</strong>
+          <ol><li>Mulai dari jadwal greedy yang sama untuk menjaga baseline kualitas.</li><li>Pilih satu task dan pindahkan ke VM lain untuk membentuk tetangga.</li><li>Filter perpindahan tabu kecuali memenuhi aspiration (memperbaiki best-so-far).</li><li>Terima solusi yang lebih baik; solusi lebih buruk diterima dengan probabilitas exp(−Δ/T).</li><li>Turunkan suhu geometris hingga __ITERATIONS__ iterasi selesai.</li></ol></article>
+        <article class="card blue"><strong>GA-GWO · Genetic Algorithm + Grey Wolf Optimization</strong>
+          <ol><li>Inisialisasi populasi __POPULATION__ kandidat, termasuk satu jadwal greedy.</li><li>Urutkan fitness berdasarkan makespan; pilih alpha, beta, dan delta.</li><li>GWO mengarahkan gen ke tiga pemimpin, dengan parameter konvergensi a yang menurun.</li><li>Tambahkan crossover dan mutasi GA pada offspring.</li><li>Elitism mempertahankan solusi alpha terbaik pada tiap generasi.</li></ol></article>
+      </div>
+      <h3>Fitness yang dioptimalkan</h3>
+      <div class="code">fitness(schedule) = makespan(schedule) = max(finish_time(task))<br>task_duration = task_length_MI / vm_MIPS_per_PE<br>best schedule = argmin(makespan)</div>
+      <p class="muted">Metrik energi bukan fitness utama. Nilainya adalah estimasi transparan dari busy/idle PE menggunakan model linear 200 W saat aktif dan 50 W saat idle.</p>
+    </section>
+
+    <section class="page" id="log" data-title="Log Eksekusi">
+      <h2>Urutan Eksekusi</h2>
+      <p class="lead">Simulasi Java membentuk dataset, menghitung pemetaan, lalu menjalankan tiga instance CloudSim Plus. Jika ada cloudlet gagal, runner berhenti dengan error alih-alih melaporkan keberhasilan.</p>
+      <div class="code" id="runlog"></div>
+      <h3>Artefak hasil</h3>
+      <div class="cards">
+        <div class="card green"><strong>results/dataset-1000.csv</strong>Task ID dan panjang instruksi (MI) untuk workload yang digunakan seluruh metode.</div>
+        <div class="card blue"><strong>results/comparison-1000.csv</strong>Ringkasan makespan, throughput, utilisasi, estimasi energi, dan waktu optimasi.</div>
+        <div class="card purple"><strong>results/task-mapping-1000.csv</strong>Pemetaan masing-masing dari 1.000 task ke VM untuk setiap metode.</div>
+      </div>
+    </section>
+
+    <section class="page" id="hasil" data-title="Hasil 1000 Task">
+      <h2>Hasil Perbandingan · 1.000 Task</h2>
+      <p class="lead">Metrik makespan dan throughput berasal dari waktu Cloudlet di CloudSim Plus; utilization dihitung dari CPU time aktual. Klik judul kolom untuk memahami arti metrik.</p>
+      <div class="table-wrap"><table id="results-table"><thead><tr>
+        <th>Algoritma</th><th title="Waktu finish cloudlet terakhir">Makespan (s)</th><th title="Task selesai dibagi makespan">Throughput (task/s)</th><th title="Total actual CPU time / total kapasitas PE hingga makespan">Utilisasi CPU</th><th title="Model linear: 200 W aktif, 50 W idle per PE">Estimasi energi (J)</th><th>Cloudlet selesai</th><th>Waktu optimasi (ms)</th>
+      </tr></thead><tbody></tbody></table></div>
+      <h3>Distribusi task per VM</h3>
+      <div class="table-wrap"><table id="counts-table"><thead><tr><th>VM</th><th>SA-TS</th><th>GA-GWO</th><th>FCFS</th></tr></thead><tbody></tbody></table></div>
+      <div class="callout" id="winner"></div>
+      <h3>Contoh pemetaan (25 task pertama)</h3>
+      <div class="table-wrap"><table id="mapping-table"><thead><tr><th>Task ID</th><th>Length (MI)</th><th>SA-TS VM</th><th>GA-GWO VM</th><th>FCFS VM</th></tr></thead><tbody></tbody></table></div>
+      <a class="button" href="task-mapping-1000.csv">Unduh semua pemetaan task</a>
+    </section>
+
+    <section class="page" id="grafik" data-title="Grafik Metrik">
+      <h2>Visualisasi Komparasi</h2>
+      <p class="lead">Perbandingan panjang batang dinormalisasi per metrik; makespan, energi, dan waktu optimasi makin kecil makin baik, sedangkan throughput dan utilisasi makin besar makin baik.</p>
+      <div class="chart-card"><h3>Makespan — lebih rendah lebih baik</h3><div class="chart" id="chart-makespan"></div></div>
+      <div class="chart-card"><h3>Throughput — lebih tinggi lebih baik</h3><div class="chart" id="chart-throughput"></div></div>
+      <div class="chart-card"><h3>Utilisasi CPU — lebih tinggi lebih baik</h3><div class="chart" id="chart-utilization"></div></div>
+      <div class="chart-card"><h3>Estimasi energi — lebih rendah lebih baik</h3><div class="chart" id="chart-energy"></div></div>
+    </section>
+  </main>
+  <footer><button class="secondary" id="prev" aria-label="Halaman sebelumnya">←</button><span id="pager"></span><button class="secondary" id="next" aria-label="Halaman berikutnya">→</button></footer>
+  <script>
+    const DATA=__DATA__;
+    const pages=[...document.querySelectorAll('.page')];
+    const fmt=(n,d=2)=>Number(n).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+    const colors={saTs:'sa',gaGwo:'gwo',fcfs:'fcfs'};
+    document.querySelector('#nav').innerHTML=pages.map(p=>`<a href="#${p.id}">${p.dataset.title}</a>`).join('');
+    function showPage(){let id=location.hash.slice(1);if(!pages.some(p=>p.id===id))id=pages[0].id;pages.forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+id));const index=pages.findIndex(p=>p.id===id);document.querySelector('#pager').textContent=`${index+1} / ${pages.length}`;scrollTo(0,0)}
+    const go=step=>{const index=pages.findIndex(p=>p.classList.contains('active'));location.hash=pages[Math.max(0,Math.min(pages.length-1,index+step))].id};
+    addEventListener('hashchange',showPage);document.querySelector('#prev').onclick=()=>go(-1);document.querySelector('#next').onclick=()=>go(1);
+    addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+    const methods=DATA.results;
+    const bestMakespan=methods.reduce((a,b)=>a.makespan<b.makespan?a:b);
+    const summary=[['Dataset',`${DATA.taskCount} task`],['Metode','3 algoritma'],['VM','8 heterogen'],['Simulasi selesai',`${methods.every(r=>r.completed===DATA.taskCount)?'100%':'Gagal'} sukses`]];
+    document.querySelector('#summary').innerHTML=summary.map((x,i)=>`<article class="card ${['green','blue','purple'][i%3]}"><strong>${x[0]}</strong><div class="value">${x[1]}</div></article>`).join('');
+    document.querySelector('#results-table tbody').innerHTML=methods.map(r=>`<tr><td><strong>${r.name}</strong></td><td class="num">${fmt(r.makespan,3)}</td><td class="num">${fmt(r.throughput,3)}</td><td class="num">${fmt(r.utilization)}%</td><td class="num">${fmt(r.energy,1)}</td><td class="num">${r.completed} / ${DATA.taskCount}</td><td class="num">${fmt(r.optimizerMs,1)}</td></tr>`).join('');
+    document.querySelector('#counts-table tbody').innerHTML=methods[0].counts.map((_,vm)=>`<tr><td>VM ${vm}</td>${methods.map(r=>`<td class="num">${r.counts[vm]}</td>`).join('')}</tr>`).join('');
+    document.querySelector('#winner').innerHTML=`Makespan terendah pada run ini: <strong>${bestMakespan.name}</strong> (${fmt(bestMakespan.makespan,3)} s). Hasil ini adalah satu run deterministik (seed workload __SEED__); bukan klaim signifikansi statistik atau generalisasi untuk semua workload.`;
+    document.querySelector('#mapping-table tbody').innerHTML=Array.from({length:25},(_,i)=>`<tr><td>${i}</td><td class="num">${DATA.taskLengths[i]}</td>${methods.map(r=>`<td>VM ${r.mapping[i]}</td>`).join('')}</tr>`).join('');
+    function drawChart(id,key){const values=methods.map(m=>m[key]);const max=Math.max(...values)||1;document.querySelector(`#chart-${id}`).innerHTML=methods.map(r=>{const width=Math.max(2,100*r[key]/max);return `<div class="bar-row"><div class="bar-label">${r.name}</div><div class="bar-track"><div class="bar ${colors[r.key]}" style="width:${width}%"></div></div><div class="bar-value">${id==='utilization'?fmt(r[key],1)+'%':fmt(r[key],id==='throughput'?3:1)}</div></div>`}).join('')}
+    drawChart('makespan','makespan');drawChart('throughput','throughput');drawChart('utilization','utilization');drawChart('energy','energy');
+    document.querySelector('#runlog').innerHTML=`[INFO] __CLOUDSIM__ initialized<br>[INFO] Workload: ${DATA.taskCount} deterministic synthetic tasks, seed __SEED__<br>[INFO] Infrastructure: ${4} hosts × 8 PE; 8 heterogeneous VMs<br>[INFO] Hybrid SA-TS: __ITERATIONS__ iterations, Tabu tenure 11<br>[INFO] Hybrid GA-GWO: __ITERATIONS__ iterations, population __POPULATION__<br>[INFO] All algorithms use the same task lengths and VM catalog<br>${methods.map(r=>`[SUCCESS] ${r.name}: ${r.completed}/${DATA.taskCount} cloudlets, makespan ${fmt(r.makespan,3)} s`).join('<br>')}<br>[INFO] CSV and HTML report generated under results/`;
+    showPage();
+  </script>
+</body>
+</html>
