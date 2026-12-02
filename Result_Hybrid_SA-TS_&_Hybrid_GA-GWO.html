@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hybrid SA-TS & Hybrid GA-GWO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F8FAFC;--card:#fff;--ink:#0F172A;--mut:#64748B;--line:#E2E8F0;--blue:#2563EB;--blue-s:#EFF6FF;--em:#059669;--em-s:#ECFDF5;--am:#D97706;--am-s:#FFFBEB;--navy:#0F172A;--term:#0F172A;--grid:#E2E8F0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1220;--card:#111B2E;--ink:#E5EAF3;--mut:#94A3B8;--line:#22314A;--blue:#60A5FA;--blue-s:#14233F;--em:#34D399;--em-s:#0F2A24;--am:#FBBF24;--am-s:#2B2210;--navy:#E5EAF3;--term:#060B14;--grid:#22314A}}
+:root[data-theme="dark"]{--bg:#0B1220;--card:#111B2E;--ink:#E5EAF3;--mut:#94A3B8;--line:#22314A;--blue:#60A5FA;--blue-s:#14233F;--em:#34D399;--em-s:#0F2A24;--am:#FBBF24;--am-s:#2B2210;--navy:#E5EAF3;--term:#060B14;--grid:#22314A}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px clamp(12px,3vw,40px)}
+.hw{max-width:1240px;margin:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}
+.hl{display:flex;gap:12px;align-items:center}.logo{width:40px;height:40px;border-radius:12px;background:var(--navy);color:var(--bg);display:grid;place-items:center}
+.eyebrow{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mut);flex-wrap:wrap}.eyebrow b{background:var(--blue-s);color:var(--blue);font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.05em;padding:3px 8px;border-radius:6px}
+header h1{margin:2px 0 0;font-size:clamp(16px,2vw,21px);line-height:1.25;font-weight:800;letter-spacing:-.01em}
+nav{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;overflow-x:auto;max-width:100%}
+nav button{all:unset;cursor:pointer;white-space:nowrap;padding:8px 14px;border-radius:9px;font-weight:600;font-size:13px;color:var(--mut)}nav button:hover{color:var(--ink)}nav button.on{background:var(--navy);color:var(--bg)}
+#th{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:14px;background:var(--card)}
+main{max-width:1240px;margin:auto;padding:26px clamp(12px,3vw,40px) 60px}
+.tab{display:none;animation:in .3s ease}.tab.on{display:block}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:0 1px 3px rgba(15,23,42,.04)}
+h2{font-size:clamp(20px,2.6vw,26px);letter-spacing:-.02em;margin:0 0 6px;font-weight:800}h3{margin:0 0 4px;font-size:15px;font-weight:700}
+p{margin:0 0 10px}.mut{color:var(--mut)}.sub{font-size:12.5px;color:var(--mut)}
+.sec{font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--blue);margin-bottom:6px}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.g5{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.stat .l{font:600 11px "JetBrains Mono",monospace;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}.stat .v{font:700 22px "JetBrains Mono",monospace;margin-top:4px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center;margin-bottom:14px}@media(max-width:760px){.hero{grid-template-columns:1fr}}
+.flow{stroke-dasharray:6 6;animation:fd 1s linear infinite}@keyframes fd{to{stroke-dashoffset:-24}}
+.led{animation:led 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes led{50%{opacity:.3;transform:scale(.8)}}
+.pes{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:10px 0}.pes i{height:14px;border-radius:4px;background:var(--blue-s);border:1px solid var(--blue)}
+.kv{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px dashed var(--line)}.kv span:last-child{font-family:"JetBrains Mono",monospace;font-weight:600}
+.chip{display:inline-block;font:600 11px "JetBrains Mono",monospace;padding:2px 8px;border-radius:99px;background:var(--em-s);color:var(--em);margin-right:4px}
+pre,.term{background:var(--term);color:#CBD5E1;border-radius:14px;padding:16px 18px;font:12.5px/1.7 "JetBrains Mono",monospace;overflow:auto;margin:0}
+.term{height:430px}.term .t{color:#64748B}.term .ok{color:#34D399}.term .w{color:#FBBF24}.term .b{color:#60A5FA}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;background:var(--navy);color:var(--bg);padding:11px 16px;border-radius:10px;font-weight:700;font-size:13.5px;text-align:center;display:block;width:100%}
+.btn.sm{display:inline-block;width:auto;padding:8px 16px}.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}.btn[disabled]{opacity:.55;cursor:wait}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{font-weight:600;font-size:12.5px;background:var(--bg)}td.n{font-family:"JetBrains Mono",monospace;color:var(--blue)}td.n.g{color:var(--em)}td.n.a{color:var(--am)}tr.sel{background:var(--blue-s)}tbody tr[data-v]{cursor:pointer}
+.lab{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}@media(max-width:900px){.lab{grid-template-columns:1fr}}
+.panel{position:sticky;top:12px}@media(max-width:900px){.panel{position:static}}
+.ctl{margin:14px 0}.ctl label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px}.ctl label span{font:600 12.5px "JetBrains Mono",monospace;color:var(--blue)}
+input[type=range]{width:100%;accent-color:var(--blue)}select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:13px}
+.cards4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.mc{padding:14px 16px}.mc .top{display:flex;justify-content:space-between;gap:6px;align-items:flex-start;margin-bottom:8px}.mc .top small{font-size:11.5px;color:var(--mut);text-transform:uppercase;line-height:1.25}
+.win{font:700 10.5px "Plus Jakarta Sans";padding:3px 8px;border-radius:6px;background:var(--em-s);color:var(--em);line-height:1.2;text-align:center}.win.am{background:var(--am-s);color:var(--am)}
+.mc .r{display:flex;justify-content:space-between;font:600 12.5px "JetBrains Mono",monospace;padding:2px 0}.mc .r .k{color:var(--blue)}.mc .r .k.g{color:var(--em)}.mc .r .k.a{color:var(--am)}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px}
+.ch{position:relative}.ch svg{width:100%;height:auto;display:block;overflow:visible}.ch .tt{position:absolute;pointer-events:none;background:var(--navy);color:var(--bg);font:12px/1.5 "JetBrains Mono",monospace;padding:7px 10px;border-radius:8px;white-space:nowrap;display:none;z-index:3}
+.lg{display:flex;gap:14px;font-size:12px;font-weight:600;margin:6px 0 4px;flex-wrap:wrap}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.ax{font:10px "JetBrains Mono",monospace;fill:var(--mut)}
+.prog{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+textarea{width:100%;height:220px;font:12px "JetBrains Mono",monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}
+.note{background:var(--am-s);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--am);border-radius:10px;padding:10px 14px;font-size:13px}
+.concl p{margin-bottom:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0}.chips .lbl{font:600 12px "JetBrains Mono",monospace;color:var(--mut);margin-right:4px}
+.cb{all:unset;cursor:pointer;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font:600 12.5px "JetBrains Mono",monospace;color:var(--mut);transition:all .15s}.cb:hover{border-color:var(--blue);color:var(--blue)}.cb.on{background:var(--navy);color:var(--bg);border-color:var(--navy)}
+.cb.play{background:var(--blue);color:#fff;border-color:var(--blue)}.cb i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}.cb.off{opacity:.4}
+.sech{font-size:15px;margin:22px 0 8px;display:flex;align-items:center;gap:8px}.sech:before{content:"";width:4px;height:16px;border-radius:2px;background:var(--blue)}
+.mc{cursor:pointer;transition:transform .15s,box-shadow .15s}.mc:hover{transform:translateY(-2px);box-shadow:0 8px 20px -8px rgba(15,23,42,.2)}.mc .more{display:none;font-size:12.5px;color:var(--mut);border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}.mc.open .more{display:block}.mc .hint{font-size:11px;color:var(--mut);margin-top:6px}
+tr.sub td{background:var(--bg);font:12px "JetBrains Mono",monospace;color:var(--mut)}tbody tr.main{cursor:pointer}tbody tr.main:hover{background:var(--blue-s)}
+.hg{cursor:pointer}.hg:hover rect:nth-child(1){stroke:#2563EB}.hg.on rect:nth-child(1){stroke:#2563EB;stroke-width:2}
+.hvl{pointer-events:none}.sl{pointer-events:none}
+</style>
+</head>
+<body>
+<header><div class="hw">
+  <div class="hl">
+    <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.6 12 4 4 0 0 0 6 19z"/></svg></div>
+    <div><div class="eyebrow"><b>MODUL PEMBELAJARAN INTERAKTIF</b>Strategi Optimasi Komputasi Awan</div><h1>Hybrid SA-TS & Hybrid GA-GWO</h1></div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;max-width:100%"><nav id="nav"></nav><button id="th" title="Ganti tema">◐</button></div>
+</div></header>
+<main>
+
+<section class="tab" id="t-ringkasan">
+  <div class="hero card">
+    <div>
+      <div class="sec">Bagian 01 · Ringkasan Eksekusi</div>
+      <h2>Hasil Eksekusi Simulator CloudSim Plus</h2>
+      <p class="mut">Simulasi dijalankan pada CloudSim Plus 8.0.0 dengan satu datacenter, empat host fisik, dan delapan VM heterogen. Tiga strategi penjadwalan, yaitu Hybrid SA-TS, Hybrid GA-GWO, dan FCFS, memproses 1.000 task dari Google Cluster Trace sebanyak tiga kali pengulangan. Seluruh task pada semua pengulangan berhasil diselesaikan (100%).</p>
+      <p class="sub" id="hinfo">Klik salah satu host pada diagram untuk melihat detailnya.</p>
+    </div>
+    <svg viewBox="0 0 360 220" width="100%" aria-label="Topologi broker dan host"><g font-family="JetBrains Mono,monospace" font-size="10">
+      <rect x="6" y="84" width="76" height="52" rx="8" fill="var(--navy)"/><text x="44" y="108" text-anchor="middle" fill="var(--bg)" font-weight="700">BROKER</text><text x="44" y="123" text-anchor="middle" fill="var(--bg)" opacity=".7" font-size="8">1000 cloudlet</text><g id="topo"></g></g></svg>
+  </div>
+  <div class="grid g5" style="margin-bottom:14px">
+    <div class="card stat"><div class="l">Status eksekusi</div><div class="v" style="color:var(--em)">100%</div></div>
+    <div class="card stat"><div class="l">Datacenter</div><div class="v">1</div></div>
+    <div class="card stat"><div class="l">Host fisik</div><div class="v">4</div></div>
+    <div class="card stat"><div class="l">Virtual machine</div><div class="v">8</div></div>
+    <div class="card stat"><div class="l">Task selesai</div><div class="v">1.000</div></div>
+  </div>
+  <div class="card"><h3>Tabel Hasil Resmi CloudSim Plus (rata-rata 3 pengulangan, 1.000 task)</h3><p class="sub">Sumber: berkas comparison-1000.csv pada repositori. Selisih dihitung terhadap FCFS.</p><div class="tw"><table id="offT"></table></div></div>
+  <div class="card" style="margin-top:14px"><h3>Sumber Data dan Metode</h3>
+    <p class="mut" style="margin:0">Sampel 1.000 task diambil secara deterministik (seed tetap) dari satu shard Google Borg ClusterData 2011-2. Panjang task dikonversi dengan rumus runtime aktif (detik) × CPU request (core) × 1.000 MIPS, sehingga nilai MI merupakan estimasi berbasis trace. FCFS didefinisikan sebagai pengikatan task secara bergiliran ke VM. Energi merupakan estimasi model linear per PE (200 W aktif, 50 W idle), bukan keluaran energy model bawaan CloudSim Plus.</p></div>
+</section>
+
+<section class="tab" id="t-infrastruktur">
+  <div class="sec">Bagian 02 · Infrastruktur</div><h2>Konfigurasi Host dan Virtual Machine</h2>
+  <p class="mut">Empat host identik dibuat melalui <span class="mono">createHosts()</span>. Delapan VM dialokasikan dengan <span class="mono">VmAllocationPolicyRoundRobin</span>, sehingga setiap host menampung dua VM (dalam tabel ini dituliskan VM i dan VM i+4 pada Host i sebagai perkiraan dari kebijakan tersebut).</p>
+  <div class="grid g4" id="hosts"></div>
+  <div class="card" style="margin-top:14px"><h3>Daftar VM</h3><p class="sub">Klik satu baris untuk melihat jumlah task yang dipetakan setiap algoritma (run 3, CloudSim Plus).</p>
+    <div class="tw"><table id="vmT"></table></div><div id="vmd" style="margin-top:12px"></div></div>
+</section>
+
+<section class="tab" id="t-log">
+  <div class="sec">Bagian 03 · Log Eksekusi</div><h2>Log Eksekusi Simulator</h2>
+  <p class="mut">Ringkasan keluaran perintah <span class="mono">./run.sh</span>, disusun dari angka pada berkas CSV hasil eksekusi.</p>
+  <p><button class="btn sm" id="replay">Putar ulang log</button></p>
+  <div class="term" id="term"></div>
+</section>
+
+<section class="tab" id="t-lab">
+  <div class="sec">Bagian 04 · Hasil Evaluasi</div>
+  <h2>Hasil Evaluasi Kinerja Penjadwalan</h2>
+  <p class="mut">Pilih jumlah task, atau klik langsung titik pada grafik, untuk memperbarui kartu, tabel, distribusi beban, dan kesimpulan. Setiap nilai adalah rata-rata dari 3 pengulangan.</p>
+  <div class="chips" id="nchips"></div>
+  <div class="cards4" id="cards"></div>
+  <div class="card"><h3>Tabel Ringkasan Evaluasi Kinerja Penjadwalan</h3><p class="sub" id="tblSub"></p><div class="tw"><table id="tbl"></table></div></div>
+  <div class="chips" style="margin-top:20px"><span class="lbl">Tampilkan:</span><span id="lgc" style="display:contents"></span></div>
+  <h3 class="sech">Makespan & Utilisasi</h3>
+  <div class="charts"><div class="card"><h3>Makespan</h3><p class="sub" style="margin:0">Waktu penyelesaian terhadap jumlah task</p><div class="ch" id="c0"></div></div><div class="card"><h3>Utilisasi CPU</h3><p class="sub" style="margin:0">Rata-rata utilisasi terhadap jumlah task</p><div class="ch" id="c1"></div></div></div>
+  <h3 class="sech">Konsumsi Energi & Waktu Optimasi</h3>
+  <div class="charts"><div class="card"><h3>Konsumsi Energi</h3><p class="sub" style="margin:0">Estimasi energi terhadap jumlah task</p><div class="ch" id="c2"></div></div><div class="card"><h3>Waktu Optimasi</h3><p class="sub" style="margin:0">Waktu eksekusi algoritma terhadap jumlah task</p><div class="ch" id="c3"></div></div></div>
+  <p class="sub" style="margin-top:10px">Garis menunjukkan rata-rata 3 pengulangan, area berwarna menunjukkan rentang minimum–maksimum dari 3 pengulangan, dan lingkaran kosong pada 1.000 task menunjukkan hasil resmi CloudSim Plus. Arahkan kursor untuk melihat nilai Run 1, Run 2, dan Run 3.</p>
+  <div class="note" style="margin-top:10px">Metode: titik pada grafik dihitung dengan kode algoritma yang sama dengan Simulator.java (greedy, SA-TS, GA-GWO, dan model evaluasi antrean), dijalankan pada n task pertama dari dataset-1000.csv dengan seed yang sama dengan run resmi. Nilai ini bukan keluaran langsung CloudSim Plus, sehingga dapat berbeda sekitar 1–2% (mis. makespan lebih kecil) karena overhead eksekusi CloudSim tidak dimodelkan.</div>
+  <div class="card" style="margin-top:14px"><h3>Distribusi Beban Kerja per VM</h3><p class="sub" id="vmSub"></p><div class="chips" id="lgv" style="margin:6px 0"></div><div class="ch" id="vmch"></div></div>
+  <div class="card concl" style="margin-top:14px"><h3>Kesimpulan Analisis Hasil Simulasi</h3><div id="concl"></div></div>
+</section>
+</main>
+
+<script>
+const IDS=['ringkasan','infrastruktur','log','lab'],LBL=['1. Ringkasan Run','2. Host & VM','3. Log Eksekusi','4. Hasil & Metrik'];
+const ALG=[{k:'sa',n:'Hybrid SA-TS',c:'#2563EB',cl:'k'},{k:'ga',n:'Hybrid GA-GWO',c:'#059669',cl:'k g'},{k:'fc',n:'FCFS',c:'#D97706',cl:'k a'}];
+const MIPS=[1000,1000,1500,1500,2000,2000,2500,2500];
+const $=s=>document.querySelector(s),fmt=(v,d=0)=>v.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+// data resmi (comparison-runs-1000.csv): [makespan, utilisasi, energi, waktu optimasi, throughput]
+const R={1:{sa:[839.700,91.922,2524248,45.12,1.1909],ga:[812.678,96.278,2527980,358.94,1.2305],fc:[1528.523,57.802,3343249,0,.6542]},
+2:{sa:[842.129,93.231,2558000,61.20,1.1875],ga:[810.711,96.422,2524651,362.67,1.2335],fc:[1528.523,57.802,3343249,0,.6542]},
+3:{sa:[852.692,91.583,2556371,6.70,1.1728],ga:[812.385,96.336,2528188,209.85,1.2309],fc:[1528.523,57.802,3343249,0,.6542]}};
+R.avg={sa:[844.840,92.245,2546206,37.67,1.1837],ga:[811.925,96.345,2526940,310.49,1.2316],fc:[1528.523,57.802,3343249,0,.6542]};
+const MAP={sa:[195,198,158,154,110,76,56,53],ga:[210,184,147,162,109,85,46,57],fc:Array(8).fill(125)};
+let cur=0;
+$('#nav').innerHTML=LBL.map((l,i)=>`<button data-i="${i}">${l}</button>`).join('');
+$('#nav').onclick=e=>{if(e.target.dataset.i)go(+e.target.dataset.i)};
+function go(i){cur=i;if(location.hash!=='#'+IDS[i])location.hash=IDS[i];IDS.forEach((id,j)=>$('#t-'+id).classList.toggle('on',j===i));document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('on',j===i));if(i===2)playLog();if(i===3)render()}
+addEventListener('hashchange',()=>{const i=IDS.indexOf(location.hash.slice(1));if(i>=0&&i!==cur)go(i)});
+$('#th').onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).getPropertyValue('--bg').trim()==='#0B1220';r.dataset.theme=d?'light':'dark'};
+// topologi
+let t='';for(let i=0;i<4;i++){const y=14+i*52;t+=`<path class="flow" d="M82 110 C130 110 130 ${y+22} 178 ${y+22}" fill="none" stroke="#2563EB" stroke-width="1.6" opacity=".6"/><g class="hg" data-h="${i}"><rect x="178" y="${y}" width="172" height="44" rx="8" fill="var(--card)" stroke="var(--line)"/><rect x="178" y="${y}" width="4" height="44" rx="2" fill="#059669"/><text x="192" y="${y+19}" font-weight="700" fill="var(--ink)">HOST ${i} [8 PE]</text><text x="192" y="${y+34}" fill="var(--mut)" font-size="9">VM${i} dan VM${i+4} aktif</text><circle class="led" cx="334" cy="${y+22}" r="4" fill="#059669"/></g>`}
+$('#topo').innerHTML=t;
+$('#topo').onclick=e=>{const g=e.target.closest('.hg');if(!g)return;const i=+g.dataset.h;document.querySelectorAll('.hg').forEach(x=>x.classList.toggle('on',x===g));$('#hinfo').innerHTML=`<b>Host ${i}</b>: 8 PE × 10.000 MIPS (80.000 MIPS), RAM 65.536 MB. Menampung VM${i} (${fmt(MIPS[i]*2)} MIPS) dan VM${i+4} (${fmt(MIPS[i+4]*2)} MIPS).`};
+// tabel resmi
+const MET=[{t:'Makespan (detik)',u:' s',d:1,low:1},{t:'Utilisasi CPU (%)',u:'%',d:2,low:0},{t:'Estimasi energi (Joule)',u:' J',d:0,low:1},{t:'Waktu optimasi (ms)',u:' ms',d:1,low:1}];
+$('#offT').innerHTML='<thead><tr><th>Parameter evaluasi</th><th>Hybrid SA-TS</th><th>Hybrid GA-GWO</th><th>FCFS</th><th>GA-GWO terhadap FCFS</th></tr></thead><tbody>'+MET.map((m,i)=>{const a=R.avg;const dl=i===3?'tidak berlaku':(m.low?'−':'+')+fmt(Math.abs((a.ga[i]/a.fc[i]-1)*100),1)+'%';return `<tr><td>${m.t}</td><td class="n">${fmt(a.sa[i],m.d)}${m.u}</td><td class="n g">${fmt(a.ga[i],m.d)}${m.u}</td><td class="n a">${fmt(a.fc[i],m.d)}${m.u}</td><td class="n">${dl}</td></tr>`}).join('')+'</tbody>';
+// host & vm
+$('#hosts').innerHTML=[0,1,2,3].map(i=>`<div class="card"><h3>Host ${i}</h3><div class="pes">${'<i></i>'.repeat(8)}</div><div class="kv"><span>PE</span><span>8 × 10.000 MIPS</span></div><div class="kv"><span>Kapasitas</span><span>80.000 MIPS</span></div><div class="kv"><span>RAM</span><span>65.536 MB</span></div><div class="kv"><span>Bandwidth</span><span>100.000</span></div><div class="kv"><span>Storage</span><span>1.000.000</span></div><p style="margin:10px 0 0"><span class="chip">VM${i}</span><span class="chip">VM${i+4}</span></p></div>`).join('');
+$('#vmT').innerHTML='<thead><tr><th>VM</th><th>MIPS per PE</th><th>PE</th><th>Kapasitas</th><th>RAM</th><th>Host</th></tr></thead><tbody>'+MIPS.map((m,i)=>`<tr data-v="${i}"><td><b>VM${i}</b></td><td class="n">${fmt(m)}</td><td class="n">2</td><td class="n">${fmt(m*2)} MIPS</td><td class="n">4.096 MB</td><td class="n">Host ${i%4}</td></tr>`).join('')+'</tbody>';
+$('#vmT').onclick=e=>{const r=e.target.closest('tr[data-v]');if(!r)return;const i=+r.dataset.v;document.querySelectorAll('#vmT tr').forEach(x=>x.classList.toggle('sel',x===r));
+ $('#vmd').innerHTML=`<div class="grid g4"><div class="stat"><div class="l">VM${i} · task SA-TS</div><div class="v">${MAP.sa[i]}</div></div><div class="stat"><div class="l">VM${i} · task GA-GWO</div><div class="v">${MAP.ga[i]}</div></div><div class="stat"><div class="l">VM${i} · task FCFS</div><div class="v">${MAP.fc[i]}</div></div><div class="stat"><div class="l">Waktu 10.000 MI</div><div class="v">${fmt(10000/MIPS[i],1)} s</div></div></div>`};
+// log
+let timer;function playLog(){clearInterval(timer);const o=$('#term');o.innerHTML='';
+ const L=[['t','$ ./run.sh'],['b','[INFO] mvn package ... BUILD SUCCESS'],['b','[INFO] Mengunduh shard task_events/part-00000-of-00500.csv.gz'],['ok','[OK] Parsing trace: task selesai dengan CPU request dan runtime valid'],['ok','[OK] Sampel 1.000 task, seed=20261201'],['b','[INFO] 1 Datacenter, 4 Host, 8 VM, broker DatacenterBrokerSimple'],['b','[INFO] Inisialisasi greedy mapping sebagai titik awal SA-TS dan GA-GWO'],['t','CloudSim Plus 8.0.0 — 1000 tasks — 8 VMs — 3 runs']];
+ const line=(a,v)=>`${a.n.padEnd(20)} makespan=${v[0].toFixed(3).padStart(9)} s  throughput=${v[4].toFixed(3)} task/s  util=${v[1].toFixed(2)}%  energy=${fmt(v[2])} J`;
+ [1,2,3].forEach(n=>{L.push(['w',`[Run ${n}/3 | seed=${20261201+(n-1)*100}]`]);ALG.forEach(a=>L.push(['',line(a,R[n][a.k])]))});
+ L.push(['w','[Rata-rata 3 Run]']);ALG.forEach(a=>L.push(['',line(a,R.avg[a.k])]));
+ L.push(['ok','[SELESAI] 1000/1000 cloudlet terselesaikan pada semua algoritma'],['t','Report: results/simulasi-hybrid.html']);
+ let i=0;timer=setInterval(()=>{if(i>=L.length)return clearInterval(timer);const d=document.createElement('div');d.className=L[i][0];d.style.whiteSpace='pre';d.textContent=L[i][1];o.appendChild(d);o.scrollTop=o.scrollHeight;i++},160)}
+$('#replay').onclick=playLog;
+
+// ===== Hasil evaluasi =====
+const NS=[100,200,300,400,500,600,700,800,900,1000],D={"rows":[{"n":100,"run":1,"sa":[136.19,59.59,303734,0.36],"ga":[134.92,60.26,303078,14.89],"fc":[204.29,42.11,369878,0.0]},{"n":100,"run":2,"sa":[139.78,56.35,300874,0.33],"ga":[134.92,60.03,302323,14.97],"fc":[204.29,42.11,369878,0.0]},{"n":100,"run":3,"sa":[136.19,56.29,292953,0.38],"ga":[134.92,57.83,295215,15.03],"fc":[204.29,42.11,369878,0.0],"load":{"sa":[69.2,41.8,115.3,108.8,73.1,89.8,30.6,84.8],"ga":[100.9,94.6,41.8,80.1,131.7,36.4,57.6,81.2],"fc":[80.8,174.0,80.0,102.8,140.9,47.5,40.8,21.5]}},{"n":200,"run":1,"sa":[174.71,84.5,494073,0.52],"ga":[158.05,94.69,485620,35.81],"fc":[416.29,41.71,749748,0.0]},{"n":200,"run":2,"sa":[202.49,70.51,504679,0.58],"ga":[168.65,87.11,487533,29.0],"fc":[416.29,41.71,749748,0.0]},{"n":200,"run":3,"sa":[186.13,82.86,519062,0.51],"ga":[155.94,96.16,484640,27.87],"fc":[416.29,41.71,749748,0.0],"load":{"sa":[178.1,172.5,182.6,167.9,79.9,156.1,117.4,179.3],"ga":[154.4,155.3,152.3,152.1,152.7,127.1,153.7,152.0],"fc":[328.1,245.1,199.9,157.6,208.3,122.0,74.9,53.2]}},{"n":300,"run":1,"sa":[260.04,87.61,754794,0.69],"ga":[231.17,96.27,719042,41.6],"fc":[416.29,59.78,930312,0.0]},{"n":300,"run":2,"sa":[249.79,89.75,737898,0.71],"ga":[226.8,97.98,714754,40.18],"fc":[416.29,59.78,930312,0.0]},{"n":300,"run":3,"sa":[255.09,86.53,733842,0.69],"ga":[230.97,96.4,719122,40.39],"fc":[416.29,59.78,930312,0.0],"load":{"sa":[182.6,248.5,248.8,194.2,243.0,217.3,248.2,183.4],"ga":[226.2,229.2,227.5,224.8,224.7,220.0,228.6,200.1],"fc":[393.5,330.9,299.4,223.6,346.7,198.7,100.2,98.0]}},{"n":400,"run":1,"sa":[337.37,92.92,1022252,0.81],"ga":[325.75,96.22,1012847,53.06],"fc":[609.07,57.87,1333158,0.0]},{"n":400,"run":2,"sa":[376.95,83.21,1054305,0.84],"ga":[324.76,96.82,1014399,53.59],"fc":[609.07,57.87,1333158,0.0]},{"n":400,"run":3,"sa":[375.52,81.55,1035358,1.03],"ga":[320.11,97.6,1005899,53.92],"fc":[609.07,57.87,1333158,0.0],"load":{"sa":[351.0,280.5,278.8,221.8,316.0,314.9,348.8,338.0],"ga":[316.8,318.1,313.8,309.8,306.3,316.5,309.7,308.4],"fc":[599.1,454.3,370.4,375.9,421.2,302.2,174.8,121.9]}},{"n":500,"run":1,"sa":[404.08,92.23,1217679,1.02],"ga":[383.05,98.31,1210252,95.73],"fc":[704.88,60.69,1590595,0.0]},{"n":500,"run":2,"sa":[403.31,93.31,1225886,1.24],"ga":[385.45,97.78,1212875,67.26],"fc":[704.88,60.69,1590595,0.0]},{"n":500,"run":3,"sa":[415.44,89.91,1228794,1.09],"ga":[381.54,98.57,1207875,67.68],"fc":[704.88,60.69,1590595,0.0],"load":{"sa":[347.7,399.8,344.5,340.7,372.2,412.1,364.8,406.2],"ga":[376.9,373.9,373.1,373.9,378.3,375.9,381.1,375.6],"fc":[697.3,587.1,444.8,490.1,459.7,385.4,198.3,159.6]}},{"n":600,"run":1,"sa":[470.6,93.98,1437975,1.17],"ga":[450.37,99.06,1431013,81.47],"fc":[899.4,56.67,1942814,0.0]},{"n":600,"run":2,"sa":[464.99,94.73,1429137,1.22],"ga":[451.36,98.82,1431570,84.91],"fc":[899.4,56.67,1942814,0.0]},{"n":600,"run":3,"sa":[468.25,94.57,1437348,1.31],"ga":[450.76,98.87,1430213,84.83],"fc":[899.4,56.67,1942814,0.0],"load":{"sa":[420.1,462.6,426.3,400.4,462.7,464.1,458.3,447.9],"ga":[444.0,446.5,444.1,443.9,449.7,445.5,449.3,442.3],"fc":[871.9,694.5,521.6,601.7,485.1,473.0,233.5,196.3]}},{"n":700,"run":1,"sa":[575.28,91.89,1728972,1.52],"ga":[546.79,97.62,1718550,99.16],"fc":[1168.03,52.58,2408484,0.0]},{"n":700,"run":2,"sa":[562.27,94.27,1721988,1.49],"ga":[547.96,97.13,1715729,92.15],"fc":[1168.03,52.58,2408484,0.0]},{"n":700,"run":3,"sa":[570.57,93.66,1739020,1.39],"ga":[546.3,97.65,1717397,94.15],"fc":[1168.03,52.58,2408484,0.0],"load":{"sa":[553.6,554.2,562.5,558.8,444.1,511.4,532.7,558.0],"ga":[543.9,542.6,544.3,542.7,545.4,505.7,498.4,544.8],"fc":[1000.0,995.8,600.3,728.3,544.6,523.6,293.7,227.1]}},{"n":800,"run":1,"sa":[629.15,95.42,1944157,1.56],"ga":[599.23,99.11,1904754,115.86],"fc":[1168.03,58.59,2576766,0.0]},{"n":800,"run":2,"sa":[630.15,94.85,1938648,1.58],"ga":[600.5,98.98,1906860,132.17],"fc":[1168.03,58.59,2576766,0.0]},{"n":800,"run":3,"sa":[620.22,95.6,1919154,1.62],"ga":[601.62,98.76,1907248,109.4],"fc":[1168.03,58.59,2576766,0.0],"load":{"sa":[617.9,608.9,589.7,538.7,594.5,573.0,616.3,604.2],"ga":[595.2,596.6,598.6,600.7,600.8,579.6,580.7,601.0],"fc":[1118.1,1104.2,654.3,795.1,583.8,611.5,343.4,264.1]}},{"n":900,"run":1,"sa":[719.17,95.41,2222193,1.86],"ga":[704.16,97.7,2214459,126.25],"fc":[1516.56,52.48,3123523,0.0]},{"n":900,"run":2,"sa":[755.2,91.3,2259000,1.89],"ga":[704.25,97.77,2215921,123.05],"fc":[1516.56,52.48,3123523,0.0]},{"n":900,"run":3,"sa":[774.6,90.22,2296863,1.86],"ga":[704.52,97.71,2215755,126.46],"fc":[1516.56,52.48,3123523,0.0],"load":{"sa":[771.9,765.8,726.8,650.7,640.5,702.5,751.4,581.1],"ga":[698.2,690.2,696.0,691.7,696.9,656.2,698.3,679.7],"fc":[1207.0,1420.9,818.8,883.0,668.3,640.3,411.1,318.2]}},{"n":1000,"run":1,"sa":[832.29,92.1,2505515,2.03],"ga":[793.82,97.89,2500067,260.36],"fc":[1516.56,57.9,3320574,0.0]},{"n":1000,"run":2,"sa":[827.43,94.22,2533073,2.06],"ga":[792.16,98.01,2497017,137.88],"fc":[1516.56,57.9,3320574,0.0]},{"n":1000,"run":3,"sa":[846.96,91.56,2538791,2.09],"ga":[791.9,98.16,2499055,140.62],"fc":[1516.56,57.9,3320574,0.0],"load":{"sa":[802.7,826.8,770.1,777.7,661.7,726.2,835.8,803.0],"ga":[788.2,784.6,787.5,789.6,789.5,781.9,752.9,744.3],"fc":[1269.5,1510.9,892.9,942.8,765.9,695.3,530.5,416.6]}}]},K=['sa','ga','fc'];
+const G={},LD={};
+D.rows.forEach(r=>{const g=G[r.n]=G[r.n]||{};K.forEach(k=>{(g[k]=g[k]||{runs:[]}).runs.push(r[k])});if(r.load)LD[r.n]=r.load});
+NS.forEach(n=>K.forEach(k=>{const x=G[n][k],c=m=>x.runs.map(q=>q[m]);x.mean=[0,1,2,3].map(m=>c(m).reduce((a,b)=>a+b,0)/3);x.min=[0,1,2,3].map(m=>Math.min(...c(m)));x.max=[0,1,2,3].map(m=>Math.max(...c(m)))}));
+const MD=[{n:'Makespan (detik)',u:' s',y:'Makespan (detik)',d:1,sc:1,low:1,fy:v=>fmt(v,0),ex:'Waktu hingga task terakhir selesai. Nilai lebih kecil menunjukkan jadwal lebih baik.'},
+{n:'Utilisasi CPU (%)',u:'%',y:'Utilisasi CPU (%)',d:2,sc:1,low:0,fy:v=>fmt(v,0),ex:'Persentase waktu core yang benar-benar terpakai terhadap kapasitas total selama makespan. Nilai lebih besar menunjukkan lebih sedikit core menganggur.'},
+{n:'Estimasi energi (Joule)',u:' J',y:'Energi (kilojoule)',d:0,sc:1e-3,low:1,fy:v=>fmt(v,0),ex:'Estimasi dengan model linear per PE: 200 W saat aktif dan 50 W saat idle. Bukan keluaran energy model bawaan CloudSim Plus.'},
+{n:'Waktu optimasi (ms)',u:' ms',y:'Waktu optimasi (milidetik)',d:1,sc:1,low:1,fy:v=>fmt(v,0),ex:'Waktu nyata yang dipakai algoritma untuk menyusun jadwal. FCFS bernilai 0 karena tidak melakukan optimasi.'}];
+let sel=9,vis={sa:1,ga:1,fc:1},band=1,open=[0,0,0,0],rowOpen=[0,0,0,0],playT=null,drawn=false;const prev={};
+const OFF=R.avg,pcn=(x,y)=>fmt((1-x/y)*100,1);
+function render(){if(drawn)return;drawn=true;
+ $('#nchips').innerHTML='<span class="lbl">Jumlah task:</span>'+NS.map((n,i)=>`<button class="cb" data-i="${i}">${n}</button>`).join('')+'<button class="cb play" id="play">▶ Putar 100–1000</button>';
+ $('#nchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='play'){togglePlay();return}stopPlay();select(+b.dataset.i)};
+ $('#lgc').innerHTML=ALG.map(a=>`<button class="cb on" data-k="${a.k}"><i style="background:${a.c}"></i>${a.n}</button>`).join('')+'<button class="cb on" data-b="1">Rentang 3 run</button>';
+ $('#lgc').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){vis[b.dataset.k]^=1;b.classList.toggle('on',!!vis[b.dataset.k])}else{band^=1;b.classList.toggle('on',!!band)}drawCharts();bars()};
+ $('#cards').onclick=e=>{const c=e.target.closest('.mc');if(!c)return;open[+c.dataset.m]^=1;c.classList.toggle('open',!!open[+c.dataset.m])};
+ $('#tbl').onclick=e=>{const r=e.target.closest('tr.main');if(!r)return;rowOpen[+r.dataset.m]^=1;table()};
+ select(9)}
+function togglePlay(){if(playT)return stopPlay();$('#play').textContent='⏸ Jeda';sel=-1;playT=setInterval(()=>select((sel+1)%10),1100);select(0)}
+function stopPlay(){clearInterval(playT);playT=null;const p=$('#play');if(p)p.textContent='▶ Putar 100–1000'}
+function select(i){sel=i;document.querySelectorAll('#nchips .cb[data-i]').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));cards();table();drawCharts();bars();concl()}
+function cards(){const n=NS[sel];$('#cards').innerHTML=MD.map((d,m)=>{const g=G[n],w=(d.low?g.ga.mean[m]<g.sa.mean[m]:g.ga.mean[m]>g.sa.mean[m])?'ga':'sa';
+ return `<div class="card mc ${open[m]?'open':''}" data-m="${m}"><div class="top"><small>${d.n}</small><span class="win ${w==='sa'?'am':''}">${w==='ga'?'GA-GWO Unggul':'SA-TS Unggul'}</span></div>${ALG.map(a=>`<div class="r"><span class="${a.cl}">${a.n.replace('Hybrid ','')}:</span><span><b class="cu" data-key="${m}${a.k}" data-v="${g[a.k].mean[m]}" data-d="${d.d}">${fmt(g[a.k].mean[m],d.d)}</b>${d.u}</span></div>`).join('')}<div class="hint">Klik kartu untuk penjelasan</div><div class="more">${d.ex}</div></div>`}).join('');
+ document.querySelectorAll('.cu').forEach(el=>{const to=+el.dataset.v,from=prev[el.dataset.key]??to,dd=+el.dataset.d,t0=performance.now();prev[el.dataset.key]=to;const f=now=>{const p=Math.min(1,(now-t0)/450),e=1-Math.pow(1-p,3);el.textContent=fmt(from+(to-from)*e,dd);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+function table(){const n=NS[sel],g=G[n];$('#tblSub').textContent='Hasil pada '+fmt(n)+' task (rata-rata 3 pengulangan). Klik baris untuk melihat nilai Run 1, Run 2, dan Run 3.';
+ $('#tbl').innerHTML='<thead><tr><th>Parameter evaluasi</th><th>Hybrid SA-TS</th><th>Hybrid GA-GWO</th><th>FCFS</th><th>Selisih relatif SA-TS vs GA-GWO</th></tr></thead><tbody>'+MD.map((d,m)=>{const a=g.sa.mean[m],b=g.ga.mean[m];
+  const main=`<tr class="main" data-m="${m}"><td>${rowOpen[m]?'▾':'▸'} ${d.n}</td><td class="n">${fmt(a,d.d)}${d.u}</td><td class="n g">${fmt(b,d.d)}${d.u}</td><td class="n a">${fmt(g.fc.mean[m],d.d)}${d.u}</td><td class="n">${m===1?fmt(Math.abs(b-a),2)+' poin':fmt(Math.abs(b-a)/a*100,2)+'%'}</td></tr>`;
+  const sub=rowOpen[m]?[0,1,2].map(r=>`<tr class="sub"><td>Run ${r+1}</td>${K.map(k=>`<td>${fmt(g[k].runs[r][m],d.d)}${d.u}</td>`).join('')}<td></td></tr>`).join(''):'';return main+sub}).join('')+'</tbody>'}
+function chart(id,m){const d=MD[m],W=520,H=275,l=58,r=16,t=14,b=48,el=$('#c'+m),sc=d.sc,ks=ALG.filter(a=>vis[a.k]);let mx=0;
+ ks.forEach(a=>NS.forEach(n=>{const x=G[n][a.k];mx=Math.max(mx,(band&&a.k!=='fc'?x.max[m]:x.mean[m])*sc)}));mx=(mx||1)*1.1;
+ const X=i=>l+i/9*(W-l-r),Y=v=>t+(1-v/mx)*(H-t-b);let s=`<svg viewBox="0 0 ${W} ${H}">`;
+ for(let k=0;k<=4;k++){const v=mx*k/4,y=Y(v);s+=`<line x1="${l}" x2="${W-r}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text class="ax" x="${l-7}" y="${y+3}" text-anchor="end">${d.fy(v)}</text>`}
+ NS.forEach((n,i)=>s+=`<text class="ax" x="${X(i)}" y="${H-b+15}" text-anchor="middle">${n}</text>`);
+ s+=`<text class="ax" x="${(l+W-r)/2}" y="${H-6}" text-anchor="middle">Jumlah task</text><text class="ax" transform="translate(12 ${(t+H-b)/2}) rotate(-90)" text-anchor="middle">${d.y}</text>`;
+ ks.forEach(a=>{const mean=NS.map((n,i)=>[X(i),Y(G[n][a.k].mean[m]*sc)]);
+  if(band&&a.k!=='fc'){const hi=NS.map((n,i)=>X(i)+','+Y(G[n][a.k].max[m]*sc)),lo=NS.map((n,i)=>X(i)+','+Y(G[n][a.k].min[m]*sc)).reverse();s+=`<polygon points="${hi.join(' ')} ${lo.join(' ')}" fill="${a.c}" fill-opacity=".14"/>`}
+  s+=`<polyline points="${mean.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${a.c}" stroke-width="2.4" stroke-linejoin="round"/>`+mean.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i===sel?6:3}" fill="${a.c}" ${i===sel?'stroke="var(--card)" stroke-width="2"':''}/>`).join('');
+  s+=`<circle cx="${X(9)}" cy="${Y(OFF[a.k][m]*sc)}" r="7" fill="none" stroke="${a.c}" stroke-width="1.6"><title>${a.n}, hasil resmi CloudSim Plus (1.000 task): ${fmt(OFF[a.k][m],d.d)}${d.u}</title></circle>`});
+ s+=`<line class="sl" x1="${X(sel)}" x2="${X(sel)}" y1="${t}" y2="${H-b}" stroke="var(--blue)" stroke-width="1.5" opacity=".45"/><line class="hvl" y1="${t}" y2="${H-b}" stroke="var(--mut)" stroke-dasharray="3 3" style="display:none"/><rect class="ov" x="${l}" y="${t}" width="${W-l-r}" height="${H-t-b}" fill="transparent" style="cursor:pointer"/></svg><div class="tt"></div>`;
+ el.innerHTML=s;const svg=el.querySelector('svg'),tt=el.querySelector('.tt'),at=e=>{const bb=svg.getBoundingClientRect(),px=(e.clientX-bb.left)/bb.width*W;return Math.max(0,Math.min(9,Math.round((px-l)/(W-l-r)*9)))};
+ svg.onpointermove=e=>{const i=at(e),n=NS[i];document.querySelectorAll('.hvl').forEach(x=>{x.setAttribute('x1',X(i));x.setAttribute('x2',X(i));x.style.display=''});
+  tt.innerHTML=`<b>${fmt(n)} task</b><br>`+ks.map(a=>{const x=G[n][a.k];return `<span style="color:${a.c==='#2563EB'?'#93C5FD':a.c==='#059669'?'#6EE7B7':'#FCD34D'}">${a.n.replace('Hybrid ','')}</span> ${fmt(x.mean[m],d.d)}${d.u}${a.k==='fc'?'':`<br><span style="opacity:.65">&nbsp;R1 ${fmt(x.runs[0][m],d.d)} · R2 ${fmt(x.runs[1][m],d.d)} · R3 ${fmt(x.runs[2][m],d.d)}</span>`}`}).join('<br>')+(n===1000?'<br><span style="opacity:.65">Resmi CloudSim tersedia (lingkaran)</span>':'');
+  tt.style.display='block';const w=svg.getBoundingClientRect().width,px=X(i)/W*w;tt.style.left=(px>w/2?px-tt.offsetWidth-12:px+12)+'px';tt.style.top='8px'};
+ svg.onpointerleave=()=>{tt.style.display='none';document.querySelectorAll('.hvl').forEach(x=>x.style.display='none')};
+ svg.onclick=e=>{stopPlay();select(at(e))}}
+function drawCharts(){[0,1,2,3].forEach(m=>chart('c'+m,m))}
+function bars(){const n=NS[sel],L=LD[n],ks=ALG.filter(a=>vis[a.k]),mx=Math.max(1,...ks.flatMap(a=>L[a.k])),W=520,H=230,l=44,t=10,b=26,gw=(W-l-8)/8,bw=gw/4;
+ $('#vmSub').textContent='Waktu komputasi tiap VM pada '+fmt(n)+' task, pengulangan 3 (detik): total MI dibagi kapasitas VM. Distribusi yang lebih merata menghasilkan makespan yang lebih kecil.';
+ $('#lgv').innerHTML=ALG.map(a=>`<span class="cb ${vis[a.k]?'on':'off'}" style="cursor:default"><i style="background:${a.c}"></i>${a.n}</span>`).join('');
+ let s=`<svg viewBox="0 0 ${W} ${H}">`;for(let k=0;k<=4;k++){const v=mx*1.05*k/4,y=t+(1-k/4)*(H-t-b);s+=`<line x1="${l}" x2="${W-8}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text class="ax" x="${l-6}" y="${y+3}" text-anchor="end">${fmt(v)}</text>`}
+ for(let v=0;v<8;v++){s+=`<text class="ax" x="${l+gw*v+gw/2}" y="${H-8}" text-anchor="middle">VM-${v}</text>`;ks.forEach((a,j)=>{const h=L[a.k][v]/(mx*1.05)*(H-t-b);s+=`<rect x="${l+gw*v+bw*(j+.5)}" y="${H-b-h}" width="${bw-2}" height="${h}" rx="2" fill="${a.c}"><title>${a.n}, VM-${v} (${fmt(MIPS[v])} MIPS): ${fmt(L[a.k][v],1)} detik</title></rect>`})}
+ $('#vmch').innerHTML=s+'</svg>'}
+function concl(){const n=NS[sel],g=G[n],s=g.sa,a=g.ga,f=g.fc,g0=G[100];
+ $('#concl').innerHTML=`<p>Pada ${fmt(n)} task, Hybrid GA-GWO menghasilkan makespan rata-rata ${fmt(a.mean[0],1)} detik, Hybrid SA-TS ${fmt(s.mean[0],1)} detik, dan FCFS ${fmt(f.mean[0],1)} detik. Dibandingkan FCFS, makespan turun ${pcn(a.mean[0],f.mean[0])}% (GA-GWO) dan ${pcn(s.mean[0],f.mean[0])}% (SA-TS). Penurunan GA-GWO terhadap FCFS adalah ${pcn(g0.ga.mean[0],g0.fc.mean[0])}% pada 100 task dan ${pcn(G[1000].ga.mean[0],G[1000].fc.mean[0])}% pada 1.000 task.</p>
+ <p>Utilisasi CPU berada pada ${fmt(f.mean[1],1)}% (FCFS), ${fmt(s.mean[1],1)}% (SA-TS), dan ${fmt(a.mean[1],1)}% (GA-GWO). Estimasi energi turun ${pcn(a.mean[2],f.mean[2])}% (GA-GWO) dan ${pcn(s.mean[2],f.mean[2])}% (SA-TS) terhadap FCFS karena waktu idle core berkurang.</p>
+ <p>Waktu optimasi rata-rata GA-GWO adalah ${fmt(a.mean[3],1)} ms dan SA-TS ${fmt(s.mean[3],1)} ms, karena GA-GWO mengevaluasi seluruh populasi pada setiap iterasi sedangkan SA-TS hanya satu kandidat. Rentang makespan antarpengulangan adalah ${fmt(s.min[0],1)}–${fmt(s.max[0],1)} detik (SA-TS) dan ${fmt(a.min[0],1)}–${fmt(a.max[0],1)} detik (GA-GWO).</p>`}
+go(Math.max(0,IDS.indexOf(location.hash.slice(1))));
+</script>
+</body>
+</html>
