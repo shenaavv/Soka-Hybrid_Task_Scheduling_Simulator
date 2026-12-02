@@ -50,6 +50,7 @@ public final class Simulator {
         "https://storage.googleapis.com/clusterdata-2011-2/" + TRACE_SHARD;
     private static final int ITERATIONS = 350;
     private static final int POPULATION_SIZE = 24;
+    private static final int RUN_COUNT = 3;
     private static final double IDLE_WATTS_PER_PE = 50;
     private static final double ACTIVE_WATTS_PER_PE = 200;
 
@@ -65,41 +66,57 @@ public final class Simulator {
     public static void main(String[] args) throws IOException, InterruptedException {
         Path traceFile = Path.of("data", "raw", "clusterdata-2011-2-task-events-part-00000.csv.gz");
         List<Task> tasks = loadGoogleTraceTasks(ensureTraceShard(traceFile), SAMPLE_SEED);
-        long start = System.nanoTime();
         int[] greedy = greedyMapping(tasks);
-        Schedule saTs = simulatedAnnealingTabuSearch(tasks, greedy);
-        double saTsOptimizerMs = elapsedMillis(start);
-
-        start = System.nanoTime();
-        Schedule gaGwo = geneticGreyWolfOptimization(tasks, greedy);
-        double gaGwoOptimizerMs = elapsedMillis(start);
-
         int[] fcfsMapping = new int[tasks.size()];
         for (int i = 0; i < fcfsMapping.length; i++) {
             fcfsMapping[i] = i % VMS.size();
         }
+        Schedule fcfsSchedule = evaluate(tasks, fcfsMapping);
 
-        List<Result> results = List.of(
-            simulate("Hybrid SA-TS", "saTs", tasks, saTs, saTsOptimizerMs),
-            simulate("Hybrid GA-GWO", "gaGwo", tasks, gaGwo, gaGwoOptimizerMs),
-            simulate("FCFS CloudSim Plus", "fcfs", tasks,
-                evaluate(tasks, fcfsMapping), 0)
-        );
+        List<RunResult> allRuns = new ArrayList<>(RUN_COUNT);
+        for (int run = 1; run <= RUN_COUNT; run++) {
+            long runSeed = SAMPLE_SEED + (run - 1) * 100L;
+            long start = System.nanoTime();
+            Schedule saTs = simulatedAnnealingTabuSearch(tasks, greedy, runSeed + 1);
+            double saTsOptimizerMs = elapsedMillis(start);
+
+            start = System.nanoTime();
+            Schedule gaGwo = geneticGreyWolfOptimization(tasks, greedy, runSeed + 2);
+            double gaGwoOptimizerMs = elapsedMillis(start);
+
+            List<Result> runResults = List.of(
+                simulate("Hybrid SA-TS", "saTs", tasks, saTs, saTsOptimizerMs),
+                simulate("Hybrid GA-GWO", "gaGwo", tasks, gaGwo, gaGwoOptimizerMs),
+                simulate("FCFS CloudSim Plus", "fcfs", tasks, fcfsSchedule, 0)
+            );
+            allRuns.add(new RunResult(run, runSeed, runResults));
+        }
+
+        List<Result> averagedResults = averageResults(allRuns);
+        List<Result> representativeResults = allRuns.get(allRuns.size() - 1).results();
 
         Path output = Path.of("results");
         Files.createDirectories(output);
         writeDataset(tasks, output.resolve("dataset-1000.csv"));
-        writeComparison(results, output.resolve("comparison-1000.csv"));
-        writeMapping(tasks, results, output.resolve("task-mapping-1000.csv"));
-        writeReport(tasks, results, output.resolve("simulasi-hybrid.html"));
+        writeComparison(averagedResults, output.resolve("comparison-1000.csv"));
+        writeRunComparison(allRuns, output.resolve("comparison-runs-1000.csv"));
+        writeMapping(tasks, representativeResults, output.resolve("task-mapping-1000.csv"));
+        writeReport(tasks, representativeResults, output.resolve("simulasi-hybrid.html"));
 
-        System.out.printf("CloudSim Plus %s — %d tasks — %d VMs%n",
-            "8.0.0", tasks.size(), VMS.size());
-        results.forEach(result -> System.out.printf(
+        System.out.printf("CloudSim Plus %s — %d tasks — %d VMs — %d runs%n",
+            "8.0.0", tasks.size(), VMS.size(), RUN_COUNT);
+        for (RunResult runResult : allRuns) {
+            System.out.printf("%n[Run %d/%d | seed=%d]%n", runResult.run(), RUN_COUNT, runResult.seed());
+            runResult.results().forEach(result -> System.out.printf(
+                "%-20s makespan=%9.3f s throughput=%7.3f task/s utilization=%6.2f%% energy=%12.2f J%n",
+                result.name, result.makespan, result.throughput, result.utilization, result.energyJoules));
+        }
+        System.out.printf("%n[Rata-rata %d Run]%n", RUN_COUNT);
+        averagedResults.forEach(result -> System.out.printf(
             "%-20s makespan=%9.3f s throughput=%7.3f task/s utilization=%6.2f%% energy=%12.2f J%n",
             result.name, result.makespan, result.throughput, result.utilization, result.energyJoules));
         System.out.println("Report: results/simulasi-hybrid.html");
-        System.out.println("CSV: results/dataset-1000.csv, results/comparison-1000.csv, results/task-mapping-1000.csv");
+        System.out.println("CSV: results/dataset-1000.csv, results/comparison-1000.csv, results/comparison-runs-1000.csv, results/task-mapping-1000.csv");
     }
 
     private static Path ensureTraceShard(Path traceFile) throws IOException, InterruptedException {
@@ -205,8 +222,8 @@ public final class Simulator {
         return mapping;
     }
 
-    private static Schedule simulatedAnnealingTabuSearch(List<Task> tasks, int[] initial) {
-        SplittableRandom random = new SplittableRandom(SAMPLE_SEED + 1);
+    private static Schedule simulatedAnnealingTabuSearch(List<Task> tasks, int[] initial, long seed) {
+        SplittableRandom random = new SplittableRandom(seed);
         Schedule current = evaluate(tasks, initial);
         Schedule best = current;
         List<String> tabu = new ArrayList<>();
@@ -237,8 +254,8 @@ public final class Simulator {
         return best;
     }
 
-    private static Schedule geneticGreyWolfOptimization(List<Task> tasks, int[] initial) {
-        SplittableRandom random = new SplittableRandom(SAMPLE_SEED + 2);
+    private static Schedule geneticGreyWolfOptimization(List<Task> tasks, int[] initial, long seed) {
+        SplittableRandom random = new SplittableRandom(seed);
         List<Schedule> wolves = new ArrayList<>(POPULATION_SIZE);
         wolves.add(evaluate(tasks, initial));
         for (int wolf = 1; wolf < POPULATION_SIZE; wolf++) {
@@ -394,6 +411,50 @@ public final class Simulator {
         Files.writeString(path, csv, StandardCharsets.UTF_8);
     }
 
+    private static List<Result> averageResults(List<RunResult> allRuns) {
+        int algorithmCount = allRuns.get(0).results().size();
+        List<Result> averaged = new ArrayList<>(algorithmCount);
+        for (int i = 0; i < algorithmCount; i++) {
+            Result template = allRuns.get(0).results().get(i);
+            double makespan = 0;
+            double throughput = 0;
+            double utilization = 0;
+            double energy = 0;
+            double optimizerMs = 0;
+            for (RunResult runResult : allRuns) {
+                Result r = runResult.results().get(i);
+                makespan += r.makespan;
+                throughput += r.throughput;
+                utilization += r.utilization;
+                energy += r.energyJoules;
+                optimizerMs += r.optimizerMs;
+            }
+            int count = allRuns.size();
+            averaged.add(new Result(
+                template.name, template.key,
+                makespan / count, throughput / count, utilization / count,
+                energy / count, template.tasksCompleted, optimizerMs / count,
+                template.vmTaskCounts, template.mapping
+            ));
+        }
+        return averaged;
+    }
+
+    private static void writeRunComparison(List<RunResult> allRuns, Path path) throws IOException {
+        StringBuilder csv = new StringBuilder(
+            "run,seed,algorithm,tasks_completed,makespan_seconds,throughput_tasks_per_second,avg_cpu_utilization_percent,estimated_energy_joules,optimizer_wall_time_ms\n");
+        for (RunResult runResult : allRuns) {
+            for (Result result : runResult.results()) {
+                csv.append(runResult.run()).append(',').append(runResult.seed()).append(',')
+                    .append(result.name).append(',').append(result.tasksCompleted).append(',')
+                    .append(result.makespan).append(',').append(result.throughput).append(',')
+                    .append(result.utilization).append(',').append(result.energyJoules).append(',')
+                    .append(result.optimizerMs).append('\n');
+            }
+        }
+        Files.writeString(path, csv, StandardCharsets.UTF_8);
+    }
+
     private static void writeComparison(List<Result> results, Path path) throws IOException {
         StringBuilder csv = new StringBuilder(
             "algorithm,tasks_completed,makespan_seconds,throughput_tasks_per_second,avg_cpu_utilization_percent,estimated_energy_joules,optimizer_wall_time_ms\n");
@@ -492,6 +553,7 @@ public final class Simulator {
     private record TaskKey(String jobId, int taskIndex) {}
     private record VmSpec(int id, double mipsPerPe, int pes) {}
     private record Schedule(int[] mapping, double makespan) {}
+    private record RunResult(int run, long seed, List<Result> results) {}
     private record Result(String name, String key, double makespan, double throughput,
                          double utilization, double energyJoules, int tasksCompleted,
                          double optimizerMs, int[] vmTaskCounts, int[] mapping) {}
